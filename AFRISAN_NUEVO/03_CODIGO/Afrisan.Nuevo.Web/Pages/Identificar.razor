@@ -5,6 +5,8 @@
 @inject IJSRuntime JS
 @inject InventarioClient Api
 @inject NavigationManager Nav
+@inject CilindroLeido Leido
+@inject HttpClient Http
 
 <PageTitle>Identificar cilindro · AFRISAN</PageTitle>
 <div class="page-heading"><div><span class="eyebrow">IDENTIFICACIÓN DEL ENVASE</span><h1>Identificar cilindro</h1><p>Escanea el QR con la cámara o selecciona una foto de su etiqueta.</p></div></div>
@@ -38,7 +40,15 @@
             ? "El QR no contiene un código de cilindro AFRISAN."
             : "Escribe el código del cilindro (por ejemplo AF-00001) o su número de serie.");
         var cilindro = await Api.CilindroAsync(codigo);
+        Leido.Guardar(cilindro); // DEF-16 (Q2): la ficha lo muestra sin volver a pedirlo.
         if (!disposed) Nav.NavigateTo($"cilindros/{Uri.EscapeDataString(cilindro.Codigo)}");
+    }
+    // DEF-16 (Q5): mientras se enciende la cámara, una consulta liviana deja abierta la conexión HTTPS con la API.
+    protected override void OnInitialized() => _ = PrepararConexion();
+    private async Task PrepararConexion()
+    {
+        try { using var respuesta = await Http.GetAsync("entorno"); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { }
     }
     private async Task Buscar()
     {

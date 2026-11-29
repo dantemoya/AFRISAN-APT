@@ -111,6 +111,10 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 - DEF-07 (29/11): por decisión del autor, escanear el QR no es obligatorio (D-52), pero ayuda a elegir el cilindro. «Escanear QR
   del cilindro» en el cambio en terreno (retirado e instalado), en el retiro de Bodega y en la recepción elige en la lista el
   cilindro leído, por su código, la dirección de su ficha o su número de serie. La lista sigue disponible.
+- DEF-16 (29/11, corregido en el código; falta medir en el celular): la ficha usa el cilindro que «Identificar cilindro» ya leyó
+  y pide a la vez su historial, sus pesajes y su QR (antes eran cuatro llamadas en serie); el lector analiza un cuadro cada
+  150 ms y prueba el negativo uno de cada cuatro; «Identificar» abre la conexión con la API al entrar, y la ficha muestra el
+  tiempo desde la lectura del QR. Pruebas: 2 xUnit (503 en total) y `DEFECTOS_2026_11_29/validar_qr.mjs` en el navegador.
 - DEF-08 (29/11): el RUT del cliente se valida con su dígito verificador (módulo 11) al crearlo y al editarlo, en la API y en
   la web, y se guarda sin puntos (`76123456-0`). Un cliente ya registrado con un RUT inválido se corrige al editarlo.
   17 pruebas xUnit nuevas (501 en total) y tres comprobaciones nuevas en las baterías.

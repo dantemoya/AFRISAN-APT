@@ -14,6 +14,7 @@ builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<AuthenticationStateProvider>(s => s.GetRequiredService<SesionService>());
 builder.Services.AddScoped<InventarioClient>();
 builder.Services.AddScoped<TrabajoLocalService>();
+builder.Services.AddScoped(_ => new CilindroLeido());
 var host = builder.Build();
 var sesion = host.Services.GetRequiredService<SesionService>();
 await sesion.InicializarAsync();
