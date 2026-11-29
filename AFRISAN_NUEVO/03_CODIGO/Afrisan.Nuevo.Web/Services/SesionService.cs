@@ -28,9 +28,12 @@ public sealed class SesionService(HttpClient http, IJSRuntime js) : Authenticati
 
     public async Task InicializarAsync()
     {
+        // DEF-17 (29/11/2026): la sesión resultante se aplica una sola vez, al final. Antes se aplicaba primero una sesión
+        // vacía; al reconectar, la ruta protegida veía ese instante sin sesión y llevaba a /acceso a quien trabajaba sin
+        // conexión, aunque su sesión siguiera vigente.
+        SesionResponse? resultado = null;
         try
         {
-            Aplicar(null);
             await MigrarSesionAsync();
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             Entorno = await http.GetFromJsonAsync<EntornoResponse>("entorno", timeout.Token);
@@ -43,14 +46,14 @@ public sealed class SesionService(HttpClient http, IJSRuntime js) : Authenticati
             if (guardada is not null)
             {
                 var sesion = JsonSerializer.Deserialize<SesionResponse>(guardada);
-                if (sesion is not null && sesion.Vence > DateTimeOffset.UtcNow) Aplicar(sesion);
+                if (sesion is not null && sesion.Vence > DateTimeOffset.UtcNow) resultado = sesion;
                 else await js.InvokeVoidAsync("localStorage.removeItem", Key);
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or JSException)
         {
             SinConexion = true;
-            Entorno = null; Aplicar(null);
+            Entorno = null; resultado = null;
             // La sesión offline permite solo revisar/guardar datos locales.
             // Las autorizaciones del servidor siguen comprobando el JWT.
             try
@@ -61,11 +64,12 @@ public sealed class SesionService(HttpClient http, IJSRuntime js) : Authenticati
                 if (local is not null && local.Vence > DateTimeOffset.UtcNow && !string.IsNullOrWhiteSpace(local.Usuario))
                 {
                     Entorno = cache is null ? null : JsonSerializer.Deserialize<EntornoResponse>(cache);
-                    Aplicar(local);
+                    resultado = local;
                 }
             }
-            catch (Exception localError) when (localError is JsonException or JSException) { Aplicar(null); }
+            catch (Exception localError) when (localError is JsonException or JSException) { resultado = null; }
         }
+        Aplicar(resultado);
     }
 
     /// <summary>

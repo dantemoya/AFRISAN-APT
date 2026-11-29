@@ -23,6 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- DEF-17: la sesión de la web se prueba aquí sin cargar la aplicación Blazor completa. -->
+    <Compile Include="../Afrisan.Nuevo.Web/Services/SesionService.cs" Link="Web/SesionService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 

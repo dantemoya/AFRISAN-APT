@@ -108,6 +108,9 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 - El Autorizador responde las incidencias en cualquier etapa abierta de la OT (D-41).
 
 ### Corregido
+- DEF-17 (29/11): desde la reconexión automática del 12/11, al volver la red la web llevaba a `/acceso` a quien trabajaba
+  sin conexión, aunque su sesión siguiera vigente, porque aplicaba por un instante una sesión vacía. Ahora `SesionService`
+  aplica la sesión una sola vez. Dos pruebas xUnit nuevas (484 en total). Todavía no se publica en Azure.
 - Plan de pruebas 06: el resumen por nivel (recalculado desde la matriz 07) y la fila Sistema de los niveles de prueba, que
   una edición del 17/11 había alterado al reemplazar celdas con el mismo contenido.
 - DEF-15 (18/11): si la base rechaza la operación, la API borra la foto que acababa de guardar en el disco o en Storage, solo si
