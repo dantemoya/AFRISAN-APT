@@ -3,13 +3,16 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 
 export async function validarMantenedores(ctx){
- const {api,check,admin,bodega,autorizador,tecnico,jefatura,photo,db,root,start,stop}=ctx;
+ const {api,check,admin,bodega,autorizador,tecnico,jefatura,photo,datosPedido,db,root,start,stop}=ctx;
+ // D-48 y D-49 (16/11/2026): cada alta con peso lleva su foto y cada OT los datos del pedido; así los
+ // rechazos esperados (409) provienen de los catálogos inactivos y no de la validación de esos datos (400).
+ let color=160;const foto=()=>photo(color++);
  const cliente=await api('clientes',admin,{rut:'MANT-PRUEBA',nombre:'Cliente mantenedor'});
  const suc=await api('sucursales',admin,{clienteId:cliente.id,nombre:'Sucursal mantenedor',direccion:'Dirección inicial'});
  const gas=await api('refrigerantes',admin,{codigo:'MANT-GAS',nombre:'Gas mantenedor'});
  const clientes=()=>api('mantenedores/clientes',admin),sucursales=()=>api('mantenedores/sucursales',admin),gases=()=>api('mantenedores/refrigerantes',admin);
  const c=async()=>(await clientes()).find(x=>x.id===cliente.id),s=async()=>(await sucursales()).find(x=>x.id===suc.id),g=async()=>(await gases()).find(x=>x.id===gas.id);
- const pedido=()=>({idOperacion:randomUUID(),sucursalId:suc.id,sucursal:suc.nombre,direccion:suc.direccion,descripcion:'Alta contra catálogos inactivos',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gas.id,grSolicitados:2000,grAutorizados:2000}],cilindrosARetirar:[]});
+ const pedido=()=>({idOperacion:randomUUID(),sucursalId:suc.id,sucursal:suc.nombre,direccion:suc.direccion,descripcion:'Alta contra catálogos inactivos',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gas.id,grSolicitados:2000,grAutorizados:2000}],cilindrosARetirar:[],...datosPedido});
  for(const ruta of ['mantenedores/clientes','mantenedores/sucursales','mantenedores/refrigerantes','bajas-cilindros'])await api(ruta,null,undefined,'GET',401);
  for(const token of [bodega,jefatura,autorizador,tecnico]){
   await api('mantenedores/clientes',token,undefined,'GET',403);await api('mantenedores/sucursales',token,undefined,'GET',403);await api('bajas-cilindros',token,undefined,'GET',403);
@@ -35,22 +38,22 @@ export async function validarMantenedores(ctx){
  check(!actual.activo&&!(await api('clientes',admin)).some(x=>x.id===cliente.id)&&!(await api('sucursales',admin)).some(x=>x.id===suc.id),'Cliente inactivo y sus sucursales se omiten de las nuevas selecciones');
  check((await clientes()).some(x=>x.id===cliente.id)&&!(await s()).clienteActivo,'El mantenedor conserva el cliente y muestra su estado en las sucursales');
  await api('ordenes-trabajo',autorizador,pedido(),'POST',409);
- await api('cilindros',admin,{ubicacionInicial:'Sucursal',sucursalId:suc.id,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2000},'POST',409);
+ await api('cilindros',admin,{ubicacionInicial:'Sucursal',sucursalId:suc.id,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2000,foto:foto()},'POST',409);
  await api('sucursales',admin,{clienteId:cliente.id,nombre:'Prohibida',direccion:'Prueba'},'POST',409);
  branch=await api(`sucursales/${suc.id}/estado`,admin,{activo:false,version:(await s()).version},'PUT');
  await api(`sucursales/${suc.id}/estado`,admin,{activo:true,version:branch.version},'PUT',409);
  await api(`clientes/${cliente.id}/estado`,admin,{activo:true,version:actual.version},'PUT');
  await api('ordenes-trabajo',autorizador,pedido(),'POST',409);
- await api('cilindros',admin,{ubicacionInicial:'Sucursal',sucursalId:suc.id,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2000},'POST',409);
+ await api('cilindros',admin,{ubicacionInicial:'Sucursal',sucursalId:suc.id,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2000,foto:foto()},'POST',409);
  branch=await api(`sucursales/${suc.id}/estado`,admin,{activo:true,version:branch.version},'PUT');
  check(branch.activo&&branch.clienteActivo,'Reactivar cliente y sucursal recupera su disponibilidad');
  refrigerante=await api(`refrigerantes/${gas.id}/estado`,jefatura,{activo:false,version:(await g()).version},'PUT');
  check(!refrigerante.activo&&!(await api('refrigerantes',admin)).some(x=>x.id===gas.id),'Jefatura desactiva el gas sin eliminarlo del mantenedor');
- await api('cilindros',admin,{ubicacionInicial:'Bodega',refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2000},'POST',409);
+ await api('cilindros',admin,{ubicacionInicial:'Bodega',refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2000,foto:foto()},'POST',409);
  const invalido=pedido();await api('ordenes-trabajo',autorizador,invalido,'POST',409);
  check(!(await api('ordenes-trabajo',admin)).some(x=>x.id===invalido.idOperacion),'Gas inactivo revierte la creación completa de la OT');
  await api(`refrigerantes/${gas.id}/estado`,jefatura,{activo:true,version:refrigerante.version},'PUT');
- const cilindro=async(ubicacion='Bodega')=>api('cilindros',admin,{ubicacionInicial:ubicacion,sucursalId:ubicacion==='Sucursal'?suc.id:null,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:3000});
+ const cilindro=async(ubicacion='Bodega')=>api('cilindros',admin,{ubicacionInicial:ubicacion,sucursalId:ubicacion==='Sucursal'?suc.id:null,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:3000,foto:foto()});
  const instalado=await cilindro('Sucursal');
  await api(`clientes/${cliente.id}/estado`,admin,{activo:false,version:(await c()).version},'PUT',409);
  await api(`sucursales/${suc.id}/estado`,admin,{activo:false,version:(await s()).version},'PUT',409);
@@ -58,7 +61,7 @@ export async function validarMantenedores(ctx){
  await api(`cilindros/${instalado.codigo}/baja`,admin,solicitud,'POST',409);
  check(true,'Se bloquean las bajas y desactivaciones que dejarían cilindros instalados sin destino activo');
  const libre=await cilindro(),otro=await cilindro(),custodia=await cilindro();
- const ot=await api('ordenes-trabajo',autorizador,{idOperacion:randomUUID(),sucursalId:suc.id,sucursal:branch.nombre,direccion:branch.direccion,descripcion:'OT de comprobación de mantenedores',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gas.id,grSolicitados:2000,grAutorizados:2000}],cilindrosARetirar:[]});
+ const ot=await api('ordenes-trabajo',autorizador,{idOperacion:randomUUID(),sucursalId:suc.id,sucursal:branch.nombre,direccion:branch.direccion,descripcion:'OT de comprobación de mantenedores',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gas.id,grSolicitados:2000,grAutorizados:2000}],cilindrosARetirar:[],...datosPedido});
  await api(`refrigerantes/${gas.id}/estado`,admin,{activo:false,version:(await g()).version},'PUT',409);
  check(true,'Un gas con OT abierta no se desactiva');
  await api(`ordenes-trabajo/${ot.id}/entregas`,tecnico,{idOperacion:randomUUID(),codigo:custodia.codigo,pesoBrutoGr:2800,foto:photo(171)});

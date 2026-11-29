@@ -10,17 +10,19 @@ const modules=path.join(root,'.local/validacion_sql_contexto/node_modules/@elect
 const {PGlite}=await import(pathToFileURL(path.join(modules,'pglite/dist/index.js')));
 const {PGLiteSocketServer}=await import(pathToFileURL(path.join(modules,'pglite-socket/dist/index.js')));
 const db=await PGlite.create();
-const socket=new PGLiteSocketServer({db,host:'127.0.0.1',port:55432,maxConnections:1});
+// Node corta toda conexión por sobre maxConnections. Con 1, la conexión de la solicitud siguiente se cortaba si llegaba
+// antes de que el socket procesara el cierre de la anterior (HTTP 503 intermitente; el 28/11, también con 30 ms de pausa).
+// PGlite sigue atendiendo una consulta a la vez: la cola de pglite-socket no mezcla transacciones de conexiones distintas.
+const socket=new PGLiteSocketServer({db,host:'127.0.0.1',port:55432,maxConnections:4});
 const dll=process.env.AFRISAN_API_DLL||path.join(root,'AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Api/bin/Debug/net8.0/Afrisan.Nuevo.Api.dll');
 const pruebaStorage=process.env.AFRISAN_TEST_STORAGE==='1';
- const pruebaBi=process.env.AFRISAN_TEST_POWERBI==='1';
+// D-51 (28/11/2026): AFRISAN_TEST_POWERBI se retiró junto con el módulo Power BI.
 const pruebaUsuarios=process.env.AFRISAN_TEST_USUARIOS==='1';
 const pruebaLocal=process.env.AFRISAN_TEST_LOCAL==='1';
 const pruebaRectificaciones=process.env.AFRISAN_TEST_RECTIFICACIONES==='1';
 const pruebaMantenedores=process.env.AFRISAN_TEST_MANTENEDORES==='1';
 const pruebaControl=process.env.AFRISAN_TEST_CONTROL==='1';
-if([pruebaStorage,pruebaBi,pruebaUsuarios,pruebaLocal,pruebaRectificaciones,pruebaMantenedores,pruebaControl].filter(Boolean).length>1)throw Error('Ejecutar las suites por separado para conservar sus informes.');
-const validarBi=pruebaBi?(await import('../POWER_BI_2026_11_02/validar_powerbi.mjs')).validarBi:null;
+if([pruebaStorage,pruebaUsuarios,pruebaLocal,pruebaRectificaciones,pruebaMantenedores,pruebaControl].filter(Boolean).length>1)throw Error('Ejecutar las suites por separado para conservar sus informes.');
 const validarUsuarios=pruebaUsuarios?(await import('../USUARIOS_2026_11_08/validar_usuarios.mjs')).validarUsuarios:null;
 const validarRectificaciones=pruebaRectificaciones?(await import('../MODULOS_2026_11_08/validar_rectificaciones.mjs')).validarRectificaciones:null;
 const base='http://127.0.0.1:5199/api/v1/';
@@ -31,8 +33,6 @@ const environment={...process.env,APPDATA:profile,LOCALAPPDATA:profile,Logging__
  ConnectionStrings__AfrisanRuntime:'Host=127.0.0.1;Port=55432;Database=postgres;Username=afrisan_api;Password=prueba-local;SSL Mode=Disable;Pooling=false',
  Persistencia__Modo:'PostgreSQL',Persistencia__PruebasLocales:'true',Persistencia__JwtKey:randomBytes(64).toString('base64'),
  Persistencia__FotosPath:path.join(root,'.local/evidencias-prueba-'+randomUUID())};
-environment.PowerBiDemo__ArchivoConfiguracion=path.join(profile,'powerbi-demo.json');
-environment.PowerBiDemo__UrlPublica='';
 let cloud;
 if(pruebaStorage){environment.Storage__Url='http://127.0.0.1:55433';const {crearStorageSimulado}=await import('../STORAGE_2026_11_02/storage_simulado.mjs');cloud=await crearStorageSimulado('sb_secret_'+randomBytes(32).toString('hex'));}
 let processApi,logs='';
@@ -44,8 +44,6 @@ async function start(){processApi=child();for(let i=0;i<100;i++){if(processApi.e
 async function api(route,token,body,method=body===undefined?'GET':'POST',expected){
  const response=await fetch(base+route,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body)});
  const text=await response.text();let result;try{result=JSON.parse(text);}catch{result=text;}
- // El socket PGlite de una conexión necesita liberar el cierre TCP entre llamadas.
- if(pruebaBi)await delay(30);
  if(expected!==undefined){check(response.status===expected,`${method} ${route}: HTTP ${expected}`);return result;}
  if(!response.ok)throw Error(`${method} ${route}: ${response.status} ${text}`);return result;
 }
@@ -54,12 +52,19 @@ const login=async email=>(await api('sesiones',null,{email,password})).token;
 // PNG válido de un píxel, generado para cada pesaje con colores distintos.
 const {deflateSync}=await import('node:zlib');
 function png(color){const crc=b=>{let n=0xffffffff;for(const x of b){n^=x;for(let i=0;i<8;i++)n=n&1?(n>>>1)^0xedb88320:n>>>1;}return(n^0xffffffff)>>>0;};const chunk=(name,data)=>{const b=Buffer.concat([Buffer.from(name),data]);const out=Buffer.alloc(data.length+12);out.writeUInt32BE(data.length);b.copy(out,4);out.writeUInt32BE(crc(b),out.length-4);return out;};const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(1);ihdr.writeUInt32BE(1,4);ihdr[8]=8;ihdr[9]=2;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',deflateSync(Buffer.from([0,color,20,30]))),chunk('IEND',Buffer.alloc(0))]).toString('base64');}
+const photo=color=>({id:randomUUID(),nombre:'pesaje.png',contentType:'image/png',base64:png(color)});
+// D-49 (16/11/2026): la OT exige solicitante, prioridad y fecha programada no anterior a hoy en Chile.
+// Se programa para mañana, así la prueba no falla si cruza la medianoche.
+const datosPedido={solicitante:'Jefe de local (prueba)',prioridad:'Normal',fechaProgramada:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago'}).format(Date.now()+86400000)};
 try{
  await db.exec(await fs.readFile(path.join(root,'AFRISAN_NUEVO/02_BASE_DATOS/05_Crear_Afrisan_Sin_Emisiones.sql'),'utf8'));
  await db.exec(await fs.readFile(path.join(root,'AFRISAN_NUEVO/02_BASE_DATOS/07_Habilitar_Persistencia.sql'),'utf8'));
  await db.exec(await fs.readFile(path.join(root,'AFRISAN_NUEVO/02_BASE_DATOS/08_Rectificacion_Pesajes.sql'),'utf8'));
  await db.exec(await fs.readFile(path.join(root,'AFRISAN_NUEVO/02_BASE_DATOS/09_Mantenedores_Bajas.sql'),'utf8'));
  await db.exec(await fs.readFile(path.join(root,'AFRISAN_NUEVO/02_BASE_DATOS/10_Costos_Limites.sql'),'utf8'));
+ // 11 (15/11) y 12 (16/11: códigos cortos, foto en todo pesaje y datos del pedido) son las que usa la API actual.
+ await db.exec(await fs.readFile(path.join(root,'AFRISAN_NUEVO/02_BASE_DATOS/11_Devolucion_Anulacion_Recarga.sql'),'utf8'));
+ await db.exec(await fs.readFile(path.join(root,'AFRISAN_NUEVO/02_BASE_DATOS/12_Codigos_Fotos_Pedido.sql'),'utf8'));
  await db.exec("ALTER ROLE afrisan_api LOGIN PASSWORD 'prueba-local'");
  // El socket embebido no autentica el StartupMessage; imponer el rol de prueba
  // explícitamente para comprobar permisos reales sin ejecutar como propietario.
@@ -76,26 +81,24 @@ try{
  for(const rol of ['Bodega','Autorizador','Tecnico','Jefatura'])await api('usuarios',admin,{nombre:'Prueba',apellido:rol,correo:rol.toLowerCase()+'@example.invalid',rol,password});
  await api('usuarios',admin,{nombre:'Otro',apellido:'Tecnico',correo:'otro@example.invalid',rol:'Tecnico',password});
  const bodega=await login('bodega@example.invalid'),autorizador=await login('autorizador@example.invalid'),tecnico=await login('tecnico@example.invalid'),otro=await login('otro@example.invalid');
- const bi=async(etapa)=>{if(validarBi)await validarBi(etapa,{api,check,base,admin,bodega,autorizador,tecnico,jefatura:await login('jefatura@example.invalid'),db,environment,start,stop,child});};
- await bi('vacio');
  await api('usuarios',bodega,undefined,'GET',403);
  await api('usuarios',tecnico,{nombre:'Sin',apellido:'Permiso',correo:'sin@example.invalid',rol:'Administrador',password},'POST',403);
  const cliente=await api('clientes',admin,{rut:'PRUEBA-1',nombre:'Cliente sintético'});
  const sucursal=await api('sucursales',admin,{clienteId:cliente.id,nombre:'Sucursal sintética',direccion:'Dirección de prueba'});
  const gas=await api('refrigerantes',bodega,{codigo:'PRUEBA-GAS',nombre:'Gas de prueba'});
- const cilindro=async(ubicacion,peso)=>api('cilindros',bodega,{ubicacionInicial:ubicacion,sucursalId:ubicacion==='Sucursal'?sucursal.id:null,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:peso});
- const old=await cilindro('Sucursal',2500),installed=await cilindro('Bodega',6000),spare=await cilindro('Bodega',5000);
+ // D-48 (16/11/2026): el alta con peso inicial exige la foto de la balanza.
+ const cilindro=async(ubicacion,peso,color)=>api('cilindros',bodega,{ubicacionInicial:ubicacion,sucursalId:ubicacion==='Sucursal'?sucursal.id:null,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:peso,foto:photo(color)});
+ const old=await cilindro('Sucursal',2500,1),installed=await cilindro('Bodega',6000,2),spare=await cilindro('Bodega',5000,3);
  const before=(await api('cilindros',bodega)).length;
- await api('cilindros',bodega,{ubicacionInicial:'Bodega',refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:999},'POST',409);
+ await api('cilindros',bodega,{ubicacionInicial:'Bodega',refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:999,foto:photo(4)},'POST',409);
  check((await api('cilindros',bodega)).length===before,'Peso inválido revierte el alta completa del cilindro');
- const request={idOperacion:randomUUID(),sucursalId:sucursal.id,sucursal:sucursal.nombre,direccion:sucursal.direccion,descripcion:'Reemplazo de prueba',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gas.id,grSolicitados:10000,grAutorizados:9000}],cilindrosARetirar:[old.codigo]};
+ const request={idOperacion:randomUUID(),sucursalId:sucursal.id,sucursal:sucursal.nombre,direccion:sucursal.direccion,descripcion:'Reemplazo de prueba',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gas.id,grSolicitados:10000,grAutorizados:9000}],cilindrosARetirar:[old.codigo],...datosPedido};
  let ot=await api('ordenes-trabajo',autorizador,request);
  check((await api('ordenes-trabajo',autorizador,request)).id===ot.id,'Reintento de creación de OT no duplica');
  await api('ordenes-trabajo',autorizador,{...request,descripcion:'Otro pedido'},'POST',409);
  await api('ordenes-trabajo/'+ot.id,otro,undefined,'GET',403);
  check((await api('ordenes-trabajo',otro)).length===0,'El técnico ajeno no lista OT de otro usuario');
  const route='ordenes-trabajo/'+ot.id;
- const photo=color=>({id:randomUUID(),nombre:'pesaje.png',contentType:'image/png',base64:png(color)});
  const rect=async etapa=>{if(validarRectificaciones)await validarRectificaciones(etapa,{api,check,admin,bodega,autorizador,tecnico,otro,photo,db,base});};
  const salida={idOperacion:randomUUID(),codigo:installed.codigo,pesoBrutoGr:5800,foto:photo(10)};
  ot=await api(route+'/entregas',tecnico,salida);
@@ -104,7 +107,6 @@ try{
  ot=await api(route+'/entregas',tecnico,{idOperacion:randomUUID(),codigo:spare.codigo,pesoBrutoGr:4800,foto:photo(20)});
  const draft={id:randomUUID(),instancia:entorno.instancia,version:0,tipo:'Reemplazo',codigoRetirado:old.codigo,codigoInstalado:installed.codigo,pesoRetiradoGr:1800,pesoInstaladoGr:5600,observacion:'Pesajes de prueba'};
  let op=await api(route+'/operaciones',tecnico,draft,'PUT');
- await bi('borrador');
  const oper=route+'/operaciones/'+op.id;
  await api(oper+'/confirmar?version='+op.version,tecnico,undefined,'POST',400);
  const retirado={...photo(30),grupo:'Retirado',version:op.version};
@@ -119,20 +121,19 @@ try{
  check((await api(oper+'/fotos/'+imagenInstalada.id+'?version='+versionAntesDeQuitar,tecnico,undefined,'DELETE')).version===op.version,'Reintento de eliminación después de respuesta perdida no exige la versión ya consumida');
  imagenInstalada={...photo(50),grupo:'Instalado',version:op.version};op=await api(oper+'/fotos',tecnico,imagenInstalada);
  op=await api(oper+'/confirmar?version='+op.version,tecnico,undefined,'POST');check(op.estado==='Registrada','Confirmación persiste pesajes, archivos y cambio físico');
- await bi('confirmado');
  await rect('confirmado');
  await api(oper+'/fotos',tecnico,{...photo(70),grupo:'Instalado',version:op.version},'POST',409);
  await api(route+'/revision-autorizador',autorizador,{confirmoRevision:true},'POST',409);
  await api(oper+'/informar-entrega',tecnico,undefined,'POST');
  await api(route+'/termino-tecnico',tecnico,{observacion:'Trabajo finalizado en prueba'});
- await api(route+'/recepciones',bodega,{codigo:old.codigo,pesoBrutoGr:1750,observacion:'Recepción de prueba'});
- ot=await api(route+'/recepciones',bodega,{codigo:spare.codigo,pesoBrutoGr:4800});
+ // D-48 (16/11/2026): la recepción de Bodega también exige la foto de la balanza.
+ await api(route+'/recepciones',bodega,{codigo:old.codigo,pesoBrutoGr:1750,observacion:'Recepción de prueba',foto:photo(60)});
+ ot=await api(route+'/recepciones',bodega,{codigo:spare.codigo,pesoBrutoGr:4800,foto:photo(61)});
+ await rect('recibido');
  ot=await api(route+'/aprobar-bodega',bodega,{confirmoRevision:true});
- await bi('bodega');
  await rect('bodega');
  ot=await api(route+'/revision-autorizador',autorizador,{confirmoRevision:true});
  ot=await api(route+'/cerrar',autorizador,undefined,'POST');check(ot.estado==='Cerrada','Recorrido Técnico → Bodega → Autorizador cerrado en PostgreSQL');
- await bi('cerrado');
  await rect('cerrado');
  const photoUrl=oper+'/fotos/'+retirado.id;
  const readPhoto=async token=>{const r=await fetch(base+photoUrl,{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('No se pudo leer la foto: '+r.status);return Buffer.from(await r.arrayBuffer());};
@@ -182,9 +183,9 @@ try{
   check((await fs.readdir(environment.Persistencia__FotosPath)).length===0,'Las nuevas fotos de nube no se guardan en disco');
   await stop();await start();check(bytes.equals(await readPhoto(tecnico)),'Storage conserva las fotografías después de otro reinicio');
  }
- if(pruebaLocal){const {validarLocal}=await import('../MODULOS_2026_11_08/validar_local.mjs');await validarLocal({api,check,admin,bodega,autorizador,tecnico,photo});}
- if(pruebaMantenedores){const {validarMantenedores}=await import('../MANTENEDORES_BAJAS_2026_11_08/validar_mantenedores.mjs');await validarMantenedores({api,check,admin,bodega,autorizador,tecnico,jefatura:await login('jefatura@example.invalid'),photo,db,root,start,stop});}
- if(pruebaControl){const {validarControl}=await import('../COSTOS_LIMITES_2026_11_08/validar_control.mjs');await validarControl({api,check,admin,bodega,autorizador,tecnico,jefatura:await login('jefatura@example.invalid'),photo,db,root,start,stop,gas,sucursal,cliente,op,ot,entorno,base});}
+ if(pruebaLocal){const {validarLocal}=await import('../MODULOS_2026_11_08/validar_local.mjs');await validarLocal({api,check,admin,bodega,autorizador,tecnico,photo,datosPedido});}
+ if(pruebaMantenedores){const {validarMantenedores}=await import('../MANTENEDORES_BAJAS_2026_11_08/validar_mantenedores.mjs');await validarMantenedores({api,check,admin,bodega,autorizador,tecnico,jefatura:await login('jefatura@example.invalid'),photo,datosPedido,db,root,start,stop});}
+ if(pruebaControl){const {validarControl}=await import('../COSTOS_LIMITES_2026_11_08/validar_control.mjs');await validarControl({api,check,admin,bodega,autorizador,tecnico,jefatura:await login('jefatura@example.invalid'),photo,datosPedido,db,root,start,stop,gas,sucursal,cliente,op,ot,entorno,base});}
  await db.exec('RESET ROLE');
  const scalar=async sql=>Object.values((await db.query(sql)).rows[0])[0];
  check(await scalar("SELECT NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication AND NOT rolbypassrls FROM pg_roles WHERE rolname='afrisan_api'"),'La identidad no es superusuario ni puede crear roles/bases o eludir RLS');
@@ -197,4 +198,8 @@ try{
  check(count===0,'RLS permanece habilitado después de la actualización');
  report.estado='CORRECTO';
 }catch(error){report.estado='FALLO';report.error=error.message;console.error(error.message);process.exitCode=1;}
-finally{await stop();await socket.stop();await db.close();if(cloud)await cloud.close();report.cantidad_comprobaciones=checks.length;await fs.writeFile(pruebaControl?path.join(directory,'../COSTOS_LIMITES_2026_11_08/resultados_control.json'):pruebaMantenedores?path.join(directory,'../MANTENEDORES_BAJAS_2026_11_08/resultados_mantenedores.json'):pruebaLocal?path.join(directory,'../MODULOS_2026_11_08/resultados_local.json'):pruebaRectificaciones?path.join(directory,'../MODULOS_2026_11_08/resultados_rectificaciones.json'):pruebaStorage?path.join(directory,'../STORAGE_2026_11_02/resultados_storage.json'):pruebaBi?path.join(directory,'../POWER_BI_2026_11_02/resultados_powerbi.json'):pruebaUsuarios?path.join(directory,'../USUARIOS_2026_11_08/resultados_usuarios.json'):path.join(directory,'resultados_api.json'),JSON.stringify(report,null,2));await fs.mkdir(path.join(root,'.local'),{recursive:true});await fs.writeFile(path.join(root,'.local/persistencia-pruebas.log'),logs);console.log('Resultado:',report.estado,'Comprobaciones:',checks.length);}
+finally{await stop();await socket.stop();await db.close();if(cloud)await cloud.close();report.cantidad_comprobaciones=checks.length;
+ const informe=pruebaControl?path.join(directory,'../COSTOS_LIMITES_2026_11_08/resultados_control.json'):pruebaMantenedores?path.join(directory,'../MANTENEDORES_BAJAS_2026_11_08/resultados_mantenedores.json'):pruebaLocal?path.join(directory,'../MODULOS_2026_11_08/resultados_local.json'):pruebaRectificaciones?path.join(directory,'../MODULOS_2026_11_08/resultados_rectificaciones.json'):pruebaStorage?path.join(directory,'../STORAGE_2026_11_02/resultados_storage.json'):pruebaUsuarios?path.join(directory,'../USUARIOS_2026_11_08/resultados_usuarios.json'):path.join(directory,'resultados_api.json');
+ // Con AFRISAN_CARPETA_RESULTADOS el informe va a esa carpeta y no reemplaza la evidencia de su carpeta fechada.
+ const carpeta=process.env.AFRISAN_CARPETA_RESULTADOS?path.resolve(process.env.AFRISAN_CARPETA_RESULTADOS):null;if(carpeta)await fs.mkdir(carpeta,{recursive:true});
+ await fs.writeFile(carpeta?path.join(carpeta,path.basename(informe)):informe,JSON.stringify(report,null,2));await fs.mkdir(path.join(root,'.local'),{recursive:true});await fs.writeFile(path.join(root,'.local/persistencia-pruebas.log'),logs);console.log('Resultado:',report.estado,'Comprobaciones:',checks.length);}

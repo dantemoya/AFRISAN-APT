@@ -212,6 +212,8 @@ try{
 finally{
  await stop();await socket.stop();await db.close();
  report.cantidad_comprobaciones=checks.length;
- await fs.writeFile(path.join(directory,'resultados_graficos.json'),JSON.stringify(report,null,2));
+ // Con AFRISAN_CARPETA_RESULTADOS el informe va a esa carpeta y no reemplaza la evidencia de esta carpeta fechada.
+ const carpeta=process.env.AFRISAN_CARPETA_RESULTADOS?path.resolve(process.env.AFRISAN_CARPETA_RESULTADOS):directory;await fs.mkdir(carpeta,{recursive:true});
+ await fs.writeFile(path.join(carpeta,'resultados_graficos.json'),JSON.stringify(report,null,2));
  await fs.rm(profile,{recursive:true,force:true});await fs.rm(environment.Persistencia__FotosPath,{recursive:true,force:true});
 }

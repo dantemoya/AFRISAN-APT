@@ -52,3 +52,5 @@ incidencia), una OT anulada y dos valoraciones (CLP y USD con cambio manual). De
   ejecutor ya no corre las validaciones del PBIP. No se pudieron ejecutar: desde D-48 (16/11) la
   API exige foto en el pesaje inicial y el alta de cilindros de `validar_api.mjs` no la envía, así
   que esas baterías fallan al inicio desde entonces, antes de este cambio.
+  **Actualización 29/11:** las baterías se repararon y pasan completas, incluidas esas comprobaciones de
+  gráficos ([`BATERIAS_2026_11_28`](../BATERIAS_2026_11_28/README.md)).

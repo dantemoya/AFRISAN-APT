@@ -1,5 +1,9 @@
 # Pruebas de persistencia y reinicios
 
+Ejecución posterior: el 29/11/2026 `validar_api.mjs` se puso al día con la API actual (migraciones 11 y 12,
+foto en todo pesaje y datos del pedido). Los resultados de sus suites están en
+[`BATERIAS_2026_11_28`](../BATERIAS_2026_11_28/README.md).
+
 Fecha: **02/11/2026**. API .NET 8 compilada y ejecutada contra PGlite 0.5.11
 por TCP con pglite-socket 0.2.17. Base, perfil de usuario, firma y fotografías
 aislados de la configuración y datos reales.

@@ -5,13 +5,16 @@ import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const directory=path.dirname(fileURLToPath(import.meta.url));
+// Con AFRISAN_CARPETA_RESULTADOS las capturas van a esa carpeta y no reemplazan las de esta carpeta fechada.
+const capturas=process.env.AFRISAN_CARPETA_RESULTADOS?path.resolve(process.env.AFRISAN_CARPETA_RESULTADOS):directory;
 
 export async function validarPantallas(c){
- const {api,check,admin,bodega,tecnico,cliente,suc,gas,root}=c;
+ const {api,check,admin,bodega,tecnico,cliente,suc,gas,root,photo}=c;
  const entorno=await api('entorno');
  const vacio=await api('clientes',admin,{rut:'UI-SIN-TRABAJO',nombre:'Cliente UI sin trabajos'});
  const gasUi=await api('refrigerantes',admin,{codigo:'UI-GAS',nombre:'Gas para edición UI'});
- const cilindro=await api('cilindros',admin,{ubicacionInicial:'Bodega',refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2500});
+ // D-48 (16/11/2026): el alta con peso inicial exige la foto de la balanza.
+ const cilindro=await api('cilindros',admin,{ubicacionInicial:'Bodega',refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2500,foto:photo(180)});
  const web=path.join(root,'.local/web-mantenedores/wwwroot'),config=JSON.stringify({ApiBaseUrl:'http://127.0.0.1:5199/api/v1/'});
  const tipos={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml'};
  const server=http.createServer(async(req,res)=>{
@@ -32,7 +35,8 @@ export async function validarPantallas(c){
  });
  await new Promise(r=>server.listen(5286,'localhost',r));
  const {chromium}=await import(pathToFileURL(path.join(root,'.local/validacion_sql_contexto/node_modules/playwright/index.mjs')));
- const browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport:{width:1360,height:980}}),page=await context.newPage();
+ // AFRISAN_NAVEGADOR (ruta de msedge.exe u otro navegador Chromium) reemplaza al Chromium de Playwright si no está instalado.
+ const browser=await chromium.launch({headless:true,executablePath:process.env.AFRISAN_NAVEGADOR||undefined}),context=await browser.newContext({viewport:{width:1360,height:980}}),page=await context.newPage();
  const url='http://localhost:5286';
  try{
   await page.goto(url+'/acceso');await page.locator('#correo').waitFor({timeout:60000});
@@ -65,7 +69,7 @@ export async function validarPantallas(c){
   await page.getByRole('button',{name:'Activar registro',exact:true}).click();
   await page.getByRole('button',{name:'Desactivar registro',exact:true}).waitFor();
   check((await api('mantenedores/clientes',admin)).find(x=>x.id===vacio.id).activo,'Pantalla permite reactivar el cliente');
-  await page.screenshot({path:path.join(directory,'mantenedores_administrador.png'),fullPage:true});
+  await page.screenshot({path:path.join(capturas,'mantenedores_administrador.png'),fullPage:true});
   await sesion(bodega,'Bodega','bodega@example.invalid','/mantenedores');
   await page.locator('#mant-buscar').fill('UI-GAS');await gestionar(gasUi.nombre);
   check(await page.locator('#mant-tipo option').count()===1,'Bodega solo ve el mantenedor de refrigerantes');
@@ -83,7 +87,7 @@ export async function validarPantallas(c){
   const baja=(await api('bajas-cilindros',admin)).find(b=>b.codigo===cilindro.codigo);
   check(baja?.estadoDestino==='Chatarra'&&await page.getByRole('cell',{name:baja.motivo,exact:true}).isVisible(),'Formulario de baja persiste el motivo y muestra el historial');
   check(!(await page.locator('#baja-codigo option').allTextContents()).some(x=>x.includes(cilindro.codigo)),'El cilindro dado de baja sale de la lista de candidatos');
-  await page.screenshot({path:path.join(directory,'bajas_administrador.png'),fullPage:true});
+  await page.screenshot({path:path.join(capturas,'bajas_administrador.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Bajas de cilindros se adapta al ancho móvil');
   await page.goto(url+'/mantenedores');await page.locator('#mant-tipo').waitFor();

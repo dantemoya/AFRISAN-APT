@@ -5,8 +5,10 @@ import {randomUUID,createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
+// Con AFRISAN_CARPETA_RESULTADOS las capturas van a esa carpeta y no reemplazan las de esta carpeta fechada.
+const captura=nombre=>path.join(process.env.AFRISAN_CARPETA_RESULTADOS?path.resolve(process.env.AFRISAN_CARPETA_RESULTADOS):path.join(root,'AFRISAN_NUEVO/04_SEGUIMIENTO/MODULOS_2026_11_08'),nombre);
 export async function validarLocal(c){
- const {api,check,admin,bodega,autorizador,tecnico,photo}=c;
+ const {api,check,admin,bodega,autorizador,tecnico,photo,datosPedido}=c;
  const {chromium}=await import(pathToFileURL(path.join(root,'.local/validacion_sql_contexto/node_modules/playwright/index.mjs')));
  const web=path.join(root,'.local/web-offline/wwwroot');
  const tipos={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml'};
@@ -29,13 +31,15 @@ export async function validarLocal(c){
   }catch{res.writeHead(500);res.end();}
  });
  await new Promise(r=>server.listen(5286,'localhost',r));
- const browser=await chromium.launch({headless:true});
+ // AFRISAN_NAVEGADOR (ruta de msedge.exe u otro navegador Chromium) reemplaza al Chromium de Playwright si no está instalado.
+ const browser=await chromium.launch({headless:true,executablePath:process.env.AFRISAN_NAVEGADOR||undefined});
  const context=await browser.newContext({viewport:{width:1360,height:900}});
  let page=await context.newPage();
  try{
   const clientes=await api('clientes',admin),sucursales=await api('sucursales',admin),gases=await api('refrigerantes',admin);
-  const cilindro=await api('cilindros',admin,{ubicacionInicial:'Bodega',refrigeranteId:gases[0].id,capacidadGr:10000,taraGr:1000,pesoInicialGr:5000});
-  let ot=await api('ordenes-trabajo',autorizador,{idOperacion:randomUUID(),sucursalId:sucursales[0].id,sucursal:sucursales[0].nombre,direccion:sucursales[0].direccion,descripcion:'Prueba offline aislada',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gases[0].id,grSolicitados:4000,grAutorizados:4000}],cilindrosARetirar:[]});
+  // D-48 y D-49 (16/11/2026): foto en el alta con peso y datos del pedido al crear la OT.
+  const cilindro=await api('cilindros',admin,{ubicacionInicial:'Bodega',refrigeranteId:gases[0].id,capacidadGr:10000,taraGr:1000,pesoInicialGr:5000,foto:photo(114)});
+  let ot=await api('ordenes-trabajo',autorizador,{idOperacion:randomUUID(),sucursalId:sucursales[0].id,sucursal:sucursales[0].nombre,direccion:sucursales[0].direccion,descripcion:'Prueba offline aislada',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gases[0].id,grSolicitados:4000,grAutorizados:4000}],cilindrosARetirar:[],...datosPedido});
   const route='ordenes-trabajo/'+ot.id;
   ot=await api(route+'/entregas',tecnico,{idOperacion:randomUUID(),codigo:cilindro.codigo,pesoBrutoGr:4800,foto:photo(110)});
   const entorno=await api('entorno');
@@ -93,7 +97,7 @@ export async function validarLocal(c){
   await page.getByRole('button',{name:'Confirmar cambio con evidencias',exact:true}).click();
   await page.getByText('Cambio confirmado con sus pesajes y evidencias.').waitFor();
   check(uploads===2&&(await api(route,tecnico)).operaciones.filter(o=>o.estado==='Registrada').length===1,'Respuesta de confirmación perdida se recupera sin duplicar operación ni fotos');
-  await page.screenshot({path:path.join(root,'AFRISAN_NUEVO/04_SEGUIMIENTO/MODULOS_2026_11_08/offline_sincronizado.png'),fullPage:true});
+  await page.screenshot({path:captura('offline_sincronizado.png'),fullPage:true});
   // Un cambio de instalación debe conservar las imágenes del borrador rechazado.
   const otroId=randomUUID();
   await page.evaluate(async({borrador,otroId})=>afrisanLocal.guardar('borrador',borrador.usuario,otroId,{...borrador,datos:{...borrador.datos,id:otroId,instancia:'otra-base'}}),{borrador,otroId});
@@ -125,6 +129,6 @@ export async function validarLocal(c){
   await page.getByRole('button',{name:'Aprobar peso propuesto',exact:true}).click();
   await page.getByText('Rectificación aprobada; peso vigente actualizado.').waitFor();
   check((await api(route+'/rectificaciones/pesajes',autorizador)).find(x=>x.id===p.id).pesoVigenteGr===4500,'La pantalla del Autorizador permite ver evidencia y aprobar el peso vigente');
-  await page.screenshot({path:path.join(root,'AFRISAN_NUEVO/04_SEGUIMIENTO/MODULOS_2026_11_08/rectificacion_aprobada.png'),fullPage:true});
+  await page.screenshot({path:captura('rectificacion_aprobada.png'),fullPage:true});
  }catch(error){await page.screenshot({path:path.join(root,'.local/offline-error.png'),fullPage:true}).catch(()=>{});console.error('Navegador:',error.message);throw error;}finally{await context.close();await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 }

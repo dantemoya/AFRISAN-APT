@@ -1,5 +1,9 @@
 # Usuarios, trabajo local, Power BI y rectificaciones · 08/11/2026
 
+Ejecución posterior: el 29/11/2026 las baterías se pusieron al día con la API actual y pasaron completas.
+Los resultados y su forma de repetirlas están en [`BATERIAS_2026_11_28`](../BATERIAS_2026_11_28/README.md).
+Los resultados y capturas de esta carpeta son los del 08/11.
+
 Incremento 7/8: [precios, costos y límites por gas](../COSTOS_LIMITES_2026_11_08/README.md),
 137 comprobaciones correctas. La plantilla PBIP ahora contiene cinco páginas,
 incluida valoración de refrigerante. Migración 10 preparada, pendiente de Supabase.

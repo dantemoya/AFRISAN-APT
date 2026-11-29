@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 export async function validarControl(c){
- const {api,check,admin,bodega,autorizador,tecnico,jefatura,photo,db,root,start,stop,gas,sucursal,op,entorno,base}=c;
+ const {api,check,admin,bodega,autorizador,tecnico,jefatura,photo,datosPedido,db,root,start,stop,gas,sucursal,op,entorno,base}=c;
  const hoy=(await db.query("SELECT (now() AT TIME ZONE 'America/Santiago')::date::text dia")).rows[0].dia;
  const lunes=(await db.query("SELECT date_trunc('week',now() AT TIME ZONE 'America/Santiago')::date::text dia")).rows[0].dia;
  const mes=hoy.slice(0,8)+'01';
@@ -88,8 +88,9 @@ export async function validarControl(c){
  check(mensual.version===4&&!mensual.bloqueado,'Habilitar por Jefatura permite un nuevo cambio de Bodega');
  check((await api('limites/mediciones',jefatura)).find(x=>x.id===medicion.id).grLimite===4000,'Cambiar el límite no reescribe las mediciones y revisiones anteriores');
  // Nueva operación real de segundo gas: la rectificación modifica el avance, no el corte guardado.
- const cil=await api('cilindros',bodega,{ubicacionInicial:'Bodega',refrigeranteId:gas2.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:4000});
- const orden=await api('ordenes-trabajo',autorizador,{idOperacion:randomUUID(),sucursalId:sucursal.id,sucursal:sucursal.nombre,direccion:sucursal.direccion,descripcion:'Límites con rectificación',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gas2.id,grSolicitados:4000,grAutorizados:4000}],cilindrosARetirar:[]});
+ // D-48 y D-49 (16/11/2026): foto en el alta con peso y datos del pedido al crear la OT.
+ const cil=await api('cilindros',bodega,{ubicacionInicial:'Bodega',refrigeranteId:gas2.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:4000,foto:photo(143)});
+ const orden=await api('ordenes-trabajo',autorizador,{idOperacion:randomUUID(),sucursalId:sucursal.id,sucursal:sucursal.nombre,direccion:sucursal.direccion,descripcion:'Límites con rectificación',tecnicoEmail:'tecnico@example.invalid',detalle:[{refrigeranteId:gas2.id,grSolicitados:4000,grAutorizados:4000}],cilindrosARetirar:[],...datosPedido});
  const ruta='ordenes-trabajo/'+orden.id;
  await api(ruta+'/entregas',tecnico,{idOperacion:randomUUID(),codigo:cil.codigo,pesoBrutoGr:3900,foto:photo(140)});
  let nuevaOp=await api(ruta+'/operaciones',tecnico,{id:randomUUID(),instancia:entorno.instancia,version:0,tipo:'Agregado',codigoInstalado:cil.codigo,pesoInstaladoGr:3800},'PUT');

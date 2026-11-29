@@ -29,8 +29,11 @@ export async function validarRectificaciones(etapa,c){
   check(foto.ok&&Buffer.from(await foto.arrayBuffer()).equals(Buffer.from(photo(103).base64,'base64'))&&foto.headers.get('cache-control')==='no-store','Evidencia privada de rectificación íntegra y sin caché');
   await api(route+'/rectificaciones/'+solicitud.id+'/foto',otro,undefined,'GET',403);
  }
- if(etapa==='bodega'){
-  await api(route+'/revision-autorizador',autorizador,{confirmoRevision:true},'POST',409);
+ // D-41 (15/11/2026, migración 11): Bodega ya no aprueba con rectificaciones pendientes. La solicitud de
+ // Bodega se resuelve antes de su aprobación, y el bloqueo del Autorizador se comprueba en la etapa siguiente.
+ if(etapa==='recibido'){
+  await api(route+'/aprobar-bodega',bodega,{confirmoRevision:true},'POST',409);
+  check(true,'D-41: Bodega no aprueba la OT con una rectificación pendiente');
   const respuesta={aprobar:true,respuesta:'Peso correcto verificado con la evidencia de balanza'};
   const aprobado=await api(route+'/rectificaciones/'+solicitud.id+'/resolver',autorizador,respuesta);
   check(aprobado.estado==='Aprobada'&&aprobado.revisor,'Aprobación registra responsable, fecha y conclusión');
@@ -41,8 +44,12 @@ export async function validarRectificaciones(etapa,c){
   check(Number((await api('graficos',admin)).indicadores.kgInstalados)===4.5,'Los gráficos usan el peso rectificado sin duplicar operaciones (antes Power BI; D-51)');
   const original=(await db.query('SELECT "PesoBrutoGr" peso FROM afrisan."Pesaje" WHERE "Id_Pesaje"=$1',[pesaje.id])).rows[0];
   check(original.peso===5600,'La aprobación no modifica la fila del pesaje original');
+ }
+ if(etapa==='bodega'){
   const recepcion=(await api(route+'/rectificaciones/pesajes',bodega)).find(p=>p.tipo==='Recepcion'&&p.pesoOriginalGr===1750);
   const vacio=await api(route+'/rectificaciones',bodega,{id:randomUUID(),pesajeId:recepcion.id,pesoPropuestoGr:1000,motivo:'Balanza revisada: cilindro vacío al recibir',foto:photo(105)});
+  await api(route+'/revision-autorizador',autorizador,{confirmoRevision:true},'POST',409);
+  check(true,'Una rectificación pendiente bloquea la revisión del Autorizador');
   await api(route+'/rectificaciones/'+vacio.id+'/resolver',autorizador,{aprobar:true,respuesta:'Lectura de tara confirmada en la evidencia'});
   const cilindro=(await api('cilindros',admin)).find(p=>p.codigo===recepcion.cilindro);
   check(cilindro.estado==='Vacio'&&cilindro.ultimoPesaje.pesoBrutoGr===1000,'Rectificar el último peso de recepción actualiza la proyección de inventario a vacío');

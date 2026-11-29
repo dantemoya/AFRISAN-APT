@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const directory=path.dirname(fileURLToPath(import.meta.url));
+// Con AFRISAN_CARPETA_RESULTADOS las capturas van a esa carpeta y no reemplazan las de esta carpeta fechada.
+const capturas=process.env.AFRISAN_CARPETA_RESULTADOS?path.resolve(process.env.AFRISAN_CARPETA_RESULTADOS):directory;
 
 export async function validarPantallasControl(c){
  const {api,check,admin,bodega,tecnico,jefatura,root,gas,gas2,op,sucursal,entorno,precios,mes,hoy}=c;
@@ -26,7 +28,8 @@ export async function validarPantallasControl(c){
  }catch{res.writeHead(500);res.end();}});
  await new Promise(r=>server.listen(5286,'localhost',r));
  const {chromium}=await import(pathToFileURL(path.join(root,'.local/validacion_sql_contexto/node_modules/playwright/index.mjs')));
- const browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport:{width:1360,height:980}}),page=await context.newPage();
+ // AFRISAN_NAVEGADOR (ruta de msedge.exe u otro navegador Chromium) reemplaza al Chromium de Playwright si no está instalado.
+ const browser=await chromium.launch({headless:true,executablePath:process.env.AFRISAN_NAVEGADOR||undefined}),context=await browser.newContext({viewport:{width:1360,height:980}}),page=await context.newPage();
  const errores=[];page.on('pageerror',e=>errores.push(e.message));const url='http://localhost:5286';
  try{
   await page.goto(url+'/acceso');await page.locator('#correo').waitFor({timeout:60000});
@@ -47,7 +50,7 @@ export async function validarPantallasControl(c){
   check((await page.getByRole('status').filter({hasText:'Total:'}).innerText()).includes('51'),'Calculadora muestra el resultado de gramos por precio');
   await page.getByRole('button',{name:'Guardar valoración',exact:true}).click();await page.getByText('Valoración guardada con su precio y conversión aplicada.',{exact:true}).waitFor();
   check((await api('costos',admin)).some(x=>x.gramos===25.5&&x.totalClp===51),'Guardar desde pantalla conserva la valoración por operación');
-  await page.screenshot({path:path.join(directory,'costos_administrador.png'),fullPage:true});
+  await page.screenshot({path:path.join(capturas,'costos_administrador.png'),fullPage:true});
   await sesion(jefatura,'Jefatura','/costos');await page.getByRole('heading',{name:'Valoraciones guardadas',exact:true}).waitFor();
   check(await page.locator('#precio-valor').count()===0&&await page.locator('#costo-gramos').count()===0,'Jefatura consulta costos sin formularios de registro');
   await sesion(bodega,'Bodega','/limites');await page.locator('#limite-sucursal').waitFor();
@@ -59,7 +62,7 @@ export async function validarPantallasControl(c){
   await page.getByText('Medición guardada con las operaciones y pesos de este corte.',{exact:true}).waitFor();
   const medida=(await api('limites/mediciones',bodega)).find(x=>x.observaciones==='Medición registrada desde la pantalla');
   check(medida?.grInstalados===2700,'Pantalla guarda una medición con el peso rectificado vigente');
-  await page.screenshot({path:path.join(directory,'limites_bodega.png'),fullPage:true});
+  await page.screenshot({path:path.join(capturas,'limites_bodega.png'),fullPage:true});
   await sesion(jefatura,'Jefatura','/limites');await page.locator('#limite-sucursal').waitFor();
   const revision=page.getByRole('row').filter({hasText:'medición #'+medida.id});await revision.getByRole('button',{name:'Revisar exceso',exact:true}).click();
   await page.locator('#exceso-conclusion').fill('Exceso revisado por Jefatura desde pantalla');await page.getByRole('button',{name:'Guardar conclusión',exact:true}).click();
@@ -70,7 +73,7 @@ export async function validarPantallasControl(c){
   }
   await page.setViewportSize({width:390,height:844});await sesion(jefatura,'Jefatura','/limites');await page.locator('#limite-fecha').waitFor();
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Límites se adapta al ancho móvil sin desbordar la página');
-  await page.screenshot({path:path.join(directory,'limites_movil.png'),fullPage:true});
+  await page.screenshot({path:path.join(capturas,'limites_movil.png'),fullPage:true});
   check(errores.length===0,'Las pantallas funcionan sin errores JavaScript');
  }catch(error){await page.screenshot({path:path.join(root,'.local/control-ui-fallo.png'),fullPage:true});throw error;}
  finally{await browser.close();await new Promise(r=>server.close(r));}
