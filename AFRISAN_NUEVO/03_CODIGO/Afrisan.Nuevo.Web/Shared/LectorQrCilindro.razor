@@ -1,0 +1,73 @@
+@* DEF-07 (29/11/2026): el QR no es obligatorio, pero facilita elegir el cilindro. La cámara lee la etiqueta y el
+   componente elige ese cilindro entre las opciones de la pantalla: por su código o, con conexión, por su número de
+   serie. Si no hay cámara o el cilindro no está en la lista, se sigue eligiendo de la lista. *@
+@implements IAsyncDisposable
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject InventarioClient Api
+<button type="button" class="btn subtle" disabled="@(Deshabilitado || leyendo)" @onclick="Leer">Escanear QR del cilindro</button>
+<div hidden="@(!leyendo)">
+    <p role="status">Acerca la etiqueta del cilindro a la cámara. Se elegirá en la lista al reconocer su QR.</p>
+    <video @ref="video" class="qr-camera" playsinline muted></video>
+    <div class="form-actions"><button type="button" class="btn secondary" @onclick="Detener">Detener cámara</button></div>
+</div>
+@code {
+    /// <summary>Códigos que la lista de la pantalla permite elegir.</summary>
+    [Parameter, EditorRequired] public IEnumerable<string> Opciones { get; set; } = [];
+    [Parameter] public bool Deshabilitado { get; set; }
+    /// <summary>Recibe el código elegido, tal como aparece en <see cref="Opciones"/>.</summary>
+    [Parameter] public EventCallback<string> AlElegir { get; set; }
+    /// <summary>Recibe el motivo cuando no se pudo elegir un cilindro con el QR.</summary>
+    [Parameter] public EventCallback<string> AlFallar { get; set; }
+    private IJSObjectReference? modulo;
+    private ElementReference video;
+    private bool leyendo, disposed;
+
+    private async Task Leer()
+    {
+        if (leyendo) return;
+        leyendo = true;
+        string? elegido = null, falla = null;
+        try
+        {
+            modulo ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/qr-reader.js");
+            var contenido = await modulo.InvokeAsync<string?>("startCamera", video);
+            if (contenido is null) return; // Se detuvo la cámara.
+            var codigo = CodigosCilindro.Normalizar(contenido);
+            if (codigo is null) falla = "El QR no contiene un código de cilindro AFRISAN.";
+            else
+            {
+                var opciones = Opciones.ToArray();
+                elegido = Buscar(opciones, codigo);
+                if (elegido is null)
+                {
+                    // Número de serie o el otro formato del código: con conexión, la API indica el código del cilindro.
+                    try { elegido = Buscar(opciones, (await Api.CilindroAsync(codigo)).Codigo); }
+                    catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or TaskCanceledException) { }
+                }
+                if (elegido is null) falla = $"El cilindro leído ({codigo}) no está en la lista de esta pantalla.";
+            }
+        }
+        catch (JSException ex) { falla = ex.Message.Split('\n')[0].Split(". ")[0].TrimEnd('.') + "."; }
+        finally { leyendo = false; }
+        if (disposed) return;
+        if (elegido is not null) await AlElegir.InvokeAsync(elegido);
+        else if (falla is not null) await AlFallar.InvokeAsync(falla + " Elige el cilindro de la lista.");
+    }
+
+    private static string? Buscar(string[] opciones, string codigo) =>
+        opciones.FirstOrDefault(c => string.Equals(c, codigo, StringComparison.OrdinalIgnoreCase));
+
+    private async Task Detener()
+    {
+        if (modulo is not null) await modulo.InvokeVoidAsync("stopCamera");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        if (modulo is null) return;
+        try { await modulo.InvokeVoidAsync("stopCamera"); await modulo.DisposeAsync(); }
+        catch (JSDisconnectedException) { }
+    }
+}

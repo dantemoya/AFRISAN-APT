@@ -30,6 +30,7 @@ else
             {
                 <p>Selecciona un cilindro del refrigerante encargado en esta OT. Pésalo y adjunta la foto antes de llevártelo.</p>
                 <label for="entrega-codigo">Cilindro a retirar de bodega</label><select id="entrega-codigo" @bind="codigoEntrega" @bind:after="CambiarCilindroRetiro" disabled="@ocupado"><option value="">Selecciona un cilindro disponible</option>@foreach (var c in disponiblesBodega) { <option value="@c.Codigo">@c.Codigo — @c.RefrigeranteCodigo — @Formato.Gramos(c.ContenidoSegunPesajeGr) de gas</option> }</select>
+                <LectorQrCilindro Opciones="disponiblesBodega.Select(c => c.Codigo)" Deshabilitado="ocupado" AlElegir="ElegirRetiroPorQr" AlFallar="QrFallido" />
                 @if (disponiblesBodega.Length == 0) { <p class="field-help">No hay cilindros disponibles en Bodega para este pedido. Bodega debe registrar y pesar los envases. Actualiza la OT después.</p> }
                 <label for="entrega-peso">Peso bruto de salida (g)</label><InputNumber id="entrega-peso" @bind-Value="pesoEntrega" @bind-Value:after="CambiarPesoRetiro" min="0" step="1" disabled="@ocupado" />
                 <label for="entrega-foto">Foto de la balanza al retirar de bodega</label><InputFile @key="archivoRetiroKey" id="entrega-foto" OnChange="CargarFotoDespacho" accept="image/jpeg,image/png,image/webp" capture="environment" disabled="@(ocupado || string.IsNullOrWhiteSpace(codigoEntrega))" />
@@ -67,7 +68,8 @@ else
     @if (fotosVisibles.Count > 0) { <section class="panel mt"><h2>Evidencias del trabajo seleccionado</h2><div class="photo-grid">@foreach (var f in fotosVisibles) { <figure><img src="@f.Url" alt="@($"Pesaje {f.Info.Grupo} de {f.Info.CodigoCilindro}")" /><figcaption>@f.Info.Grupo · @f.Info.CodigoCilindro<br />@f.Info.Nombre</figcaption></figure> }</div><button class="btn subtle" @onclick="() => fotosVisibles.Clear()">Ocultar fotos</button></section> }
     @if (EsBodega && ot.AprobacionBodega is null && Abierta)
     {
-        <section class="panel mt"><h2>Recepción oficial de bodega</h2><p class="muted">Recibe el envase retirado de sucursal o un cilindro entregado que no se utilizó.</p><div class="form-grid"><div><label for="recepcion-codigo">Código recibido</label><select id="recepcion-codigo" @bind="codigoRecepcion"><option value="">Selecciona un envase pendiente</option>@foreach (var codigo in RecepcionesPendientes) { <option value="@codigo">@codigo</option> }</select></div><div><label for="recepcion-peso">Peso bruto recibido (g)</label><InputNumber id="recepcion-peso" @bind-Value="pesoRecepcion" min="0" step="1" /></div></div><label for="recepcion-foto">Foto de la balanza con el peso recibido</label><InputFile @key="archivoRecepcionKey" id="recepcion-foto" OnChange="CargarFotoRecepcion" accept="image/jpeg,image/png,image/webp" capture="environment" disabled="@ocupado" />
+        <section class="panel mt"><h2>Recepción oficial de bodega</h2><p class="muted">Recibe el envase retirado de sucursal o un cilindro entregado que no se utilizó.</p><div class="form-grid"><div><label for="recepcion-codigo">Código recibido</label><select id="recepcion-codigo" @bind="codigoRecepcion"><option value="">Selecciona un envase pendiente</option>@foreach (var codigo in RecepcionesPendientes) { <option value="@codigo">@codigo</option> }</select>
+            <LectorQrCilindro Opciones="RecepcionesPendientes" Deshabilitado="ocupado" AlElegir="ElegirRecepcionPorQr" AlFallar="QrFallido" /></div><div><label for="recepcion-peso">Peso bruto recibido (g)</label><InputNumber id="recepcion-peso" @bind-Value="pesoRecepcion" min="0" step="1" /></div></div><label for="recepcion-foto">Foto de la balanza con el peso recibido</label><InputFile @key="archivoRecepcionKey" id="recepcion-foto" OnChange="CargarFotoRecepcion" accept="image/jpeg,image/png,image/webp" capture="environment" disabled="@ocupado" />
             @if (fotoRecepcion is not null) { <div class="photo-grid"><figure><img src="@($"data:{fotoRecepcion.ContentType};base64,{fotoRecepcion.Base64}")" alt="Foto del peso recibido en bodega" /><figcaption>@fotoRecepcion.Nombre</figcaption></figure></div> }
             <p class="field-help">Obligatoria: la foto queda guardada con el pesaje para verificar el monto recibido.</p>
             <label for="recepcion-nota">Observación</label><textarea id="recepcion-nota" @bind="notaRecepcion" maxlength="1000"></textarea><button class="btn primary mt" disabled="@(ocupado || fotoRecepcion is null || pesoRecepcion is null || string.IsNullOrWhiteSpace(codigoRecepcion))" @onclick="Recibir">Confirmar recepción física</button></section>
@@ -146,6 +148,14 @@ else
         finally { ocupado = false; }
     }
     private void CambiarCilindroRetiro() { idRetiro = Guid.NewGuid(); archivoRetiroKey = Guid.NewGuid(); fotoDespacho = null; pesoEntrega = null; }
+    // DEF-07: el QR facilita elegir el cilindro; elegirlo de la lista sigue disponible.
+    private void ElegirRetiroPorQr(string codigo)
+    {
+        if (codigoEntrega != codigo) { codigoEntrega = codigo; CambiarCilindroRetiro(); }
+        error = null; mensaje = $"Cilindro {codigo} elegido por su QR.";
+    }
+    private void ElegirRecepcionPorQr(string codigo) { codigoRecepcion = codigo; error = null; mensaje = $"Cilindro {codigo} elegido por su QR."; }
+    private void QrFallido(string motivo) { mensaje = null; error = motivo; }
     private void CambiarPesoRetiro() => idRetiro = Guid.NewGuid();
     private async Task CargarFotoDespacho(InputFileChangeEventArgs args)
     {

@@ -33,7 +33,8 @@ else
                 @if (form.Tipo == "Reemplazo")
                 {
                     <section class="panel"><span class="eyebrow">01 / ENVASE QUE SE RETIRA</span><h2>Cilindro retirado</h2>
-                        <label for="op-retirado">Código en la sucursal</label><InputSelect id="op-retirado" @bind-Value="form.CodigoRetirado" disabled='@fotos.Any(f => f.Grupo == "Retirado")'><option value="">Selecciona el cilindro</option>@foreach (var codigo in ot.CilindrosARetirar.Where(c => !ot.Operaciones.Any(o => o.Id != OperacionId && o.Estado == "Registrada" && o.CodigoRetirado == c))) { <option>@codigo</option> }</InputSelect>
+                        <label for="op-retirado">Código en la sucursal</label><InputSelect id="op-retirado" @bind-Value="form.CodigoRetirado" disabled='@fotos.Any(f => f.Grupo == "Retirado")'><option value="">Selecciona el cilindro</option>@foreach (var codigo in RetiradosDisponibles()) { <option>@codigo</option> }</InputSelect>
+                        <LectorQrCilindro Opciones="RetiradosDisponibles()" Deshabilitado='fotos.Any(f => f.Grupo == "Retirado")' AlElegir='c => ElegirPorQr("Retirado", c)' AlFallar="QrFallido" />
                         <label for="op-peso-retirado">Peso bruto del retirado (g)</label><InputNumber id="op-peso-retirado" @bind-Value="form.PesoRetiradoGr" min="0" step="1" />
                         <div class="photo-heading"><h3>Fotos del pesaje</h3><span class="badge pending">Obligatorias</span></div>
                         <p class="field-help">Se debe ver la lectura de balanza del envase retirado. Puedes agregar varias fotos.</p>
@@ -43,6 +44,7 @@ else
                 }
                 <section class="panel"><span class="eyebrow">@(form.Tipo == "Reemplazo" ? "02" : "01") / ENVASE QUE SE INSTALA</span><h2>Cilindro instalado</h2>
                     <label for="op-instalado">Cilindro retirado de bodega para esta OT</label><InputSelect id="op-instalado" @bind-Value="form.CodigoInstalado" disabled='@fotos.Any(f => f.Grupo == "Instalado")'><option value="">Selecciona el cilindro</option>@foreach (var entrega in ot.Entregas.Where(e => e.Estado == "EnProcesoDespacho")) { <option value="@entrega.Codigo">@entrega.Codigo — @entrega.Refrigerante</option> }</InputSelect>
+                    <LectorQrCilindro Opciones="InstaladosDisponibles()" Deshabilitado='fotos.Any(f => f.Grupo == "Instalado")' AlElegir='c => ElegirPorQr("Instalado", c)' AlFallar="QrFallido" />
                     <label for="op-peso-instalado">Peso bruto del instalado (g)</label><InputNumber id="op-peso-instalado" @bind-Value="form.PesoInstaladoGr" min="0" step="1" />
                     <div class="photo-heading"><h3>Fotos del pesaje</h3><span class="badge pending">Obligatorias</span></div>
                     <p class="field-help">Fotografía la lectura de balanza del envase de reemplazo. No reutilices la foto del retirado.</p>

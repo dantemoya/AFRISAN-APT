@@ -108,6 +108,9 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 - El Autorizador responde las incidencias en cualquier etapa abierta de la OT (D-41).
 
 ### Corregido
+- DEF-07 (29/11): por decisión del autor, escanear el QR no es obligatorio (D-52), pero ayuda a elegir el cilindro. «Escanear QR
+  del cilindro» en el cambio en terreno (retirado e instalado), en el retiro de Bodega y en la recepción elige en la lista el
+  cilindro leído, por su código, la dirección de su ficha o su número de serie. La lista sigue disponible.
 - DEF-08 (29/11): el RUT del cliente se valida con su dígito verificador (módulo 11) al crearlo y al editarlo, en la API y en
   la web, y se guarda sin puntos (`76123456-0`). Un cliente ya registrado con un RUT inválido se corrige al editarlo.
   17 pruebas xUnit nuevas (501 en total) y tres comprobaciones nuevas en las baterías.

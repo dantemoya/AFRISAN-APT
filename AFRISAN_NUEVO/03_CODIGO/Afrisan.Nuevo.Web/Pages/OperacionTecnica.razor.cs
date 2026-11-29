@@ -193,6 +193,21 @@ public partial class OperacionTecnica : IAsyncDisposable
         catch (Exception ex) { error = ex.Message; }
         finally { ocupado = false; }
     }
+    // DEF-07 (29/11/2026): el QR no es obligatorio, pero facilita elegir el cilindro. La cámara lee la etiqueta y la
+    // pantalla elige ese cilindro en la lista de esta OT; si no hay cámara o no coincide, se elige de la lista.
+    private IEnumerable<string> RetiradosDisponibles() =>
+        ot!.CilindrosARetirar.Where(c => !ot.Operaciones.Any(o => o.Id != OperacionId && o.Estado == "Registrada" && o.CodigoRetirado == c));
+    private IEnumerable<string> InstaladosDisponibles() => ot!.Entregas.Where(e => e.Estado == "EnProcesoDespacho").Select(e => e.Codigo);
+    private void ElegirPorQr(string grupo, string codigo)
+    {
+        error = null;
+        if (grupo == "Retirado") form.CodigoRetirado = codigo; else form.CodigoInstalado = codigo;
+        // El cambio pasa por el guardado local, igual que al elegirlo en la lista.
+        contexto?.NotifyFieldChanged(grupo == "Retirado" ? FieldIdentifier.Create(() => form.CodigoRetirado) : FieldIdentifier.Create(() => form.CodigoInstalado));
+        mensaje = $"Cilindro {codigo} elegido por su QR.";
+    }
+    private void QrFallido(string motivo) { mensaje = null; error = motivo; }
+
     public ValueTask DisposeAsync()
     {
         disposed = true; listo = false;
