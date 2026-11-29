@@ -101,6 +101,8 @@ else
     }
     private Task Guardar()=>Ejecutar(async()=>
     {
+        // DEF-08: el mismo control de RUT que aplica la API, antes de enviar.
+        if(cliente is not null&&!RutChileno.EsValido(edicion.Referencia))throw new InvalidOperationException("Ingresa un RUT válido, con su dígito verificador (por ejemplo, 76.123.456-0).");
         if(cliente is not null){var r=await Api.EditarClienteAsync(cliente.Id,new(){Rut=edicion.Referencia,Nombre=edicion.Nombre,Version=cliente.Version});Elegir(r);}
         else if(sucursal is not null){var r=await Api.EditarSucursalAsync(sucursal.Id,new(){Nombre=edicion.Nombre,Direccion=edicion.Direccion,Version=sucursal.Version});Elegir(r);}
         else if(gas is not null){var r=await Api.EditarRefrigeranteAsync(gas.Id,new(){Codigo=edicion.Referencia,Nombre=edicion.Nombre,Version=gas.Version});Elegir(r);}

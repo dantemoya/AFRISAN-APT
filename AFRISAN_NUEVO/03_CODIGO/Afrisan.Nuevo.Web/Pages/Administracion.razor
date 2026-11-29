@@ -112,6 +112,6 @@
   public string Rol{get;set;}="Tecnico";
   [Required,StringLength(128,MinimumLength=12)] public string Password{get;set;}="";
  }
- private sealed class ClienteForm { [Required,StringLength(20)] public string Rut{get;set;}="";[Required,StringLength(200)] public string Nombre{get;set;}=""; }
+ private sealed class ClienteForm { [Required,StringLength(20),RutChileno] public string Rut{get;set;}="";[Required,StringLength(200)] public string Nombre{get;set;}=""; }
  private sealed class SucursalForm { [Range(1,int.MaxValue)] public int ClienteId{get;set;} [Required,StringLength(200)] public string Nombre{get;set;}="";[Required,StringLength(400)] public string Direccion{get;set;}=""; }
 }

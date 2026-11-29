@@ -8,7 +8,7 @@ public sealed record SucursalMantenedorResponse(int Id,int ClienteId,string Clie
 public sealed record RefrigeranteMantenedorResponse(long Id,string Codigo,string Nombre,bool Activo,int Version);
 public sealed record EditarClienteRequest
 {
-    [Required,StringLength(20)] public string Rut { get; init; } = "";
+    [Required,StringLength(20),RutChileno] public string Rut { get; init; } = "";
     [Required,StringLength(200)] public string Nombre { get; init; } = "";
     [Range(1,int.MaxValue)] public int Version { get; init; }
 }

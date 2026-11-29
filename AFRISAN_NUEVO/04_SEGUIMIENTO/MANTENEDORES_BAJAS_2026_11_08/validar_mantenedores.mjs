@@ -7,7 +7,7 @@ export async function validarMantenedores(ctx){
  // D-48 y D-49 (16/11/2026): cada alta con peso lleva su foto y cada OT los datos del pedido; así los
  // rechazos esperados (409) provienen de los catálogos inactivos y no de la validación de esos datos (400).
  let color=160;const foto=()=>photo(color++);
- const cliente=await api('clientes',admin,{rut:'MANT-PRUEBA',nombre:'Cliente mantenedor'});
+ const cliente=await api('clientes',admin,{rut:'76000003-5',nombre:'Cliente mantenedor'});
  const suc=await api('sucursales',admin,{clienteId:cliente.id,nombre:'Sucursal mantenedor',direccion:'Dirección inicial'});
  const gas=await api('refrigerantes',admin,{codigo:'MANT-GAS',nombre:'Gas mantenedor'});
  const clientes=()=>api('mantenedores/clientes',admin),sucursales=()=>api('mantenedores/sucursales',admin),gases=()=>api('mantenedores/refrigerantes',admin);
@@ -21,12 +21,13 @@ export async function validarMantenedores(ctx){
  for(const token of [autorizador,tecnico])await api('mantenedores/refrigerantes',token,undefined,'GET',403);
  check(true,'Los mantenedores y las bajas rechazan acceso anónimo y roles no autorizados');
  let actual=await c();
- const editar={rut:'MANT-CORREGIDO',nombre:'Cliente corregido',version:actual.version};
+ const editar={rut:'76000004-3',nombre:'Cliente corregido',version:actual.version};
  actual=await api(`clientes/${cliente.id}`,admin,editar,'PUT');
  check(actual.nombre==='Cliente corregido'&&actual.version===2,'Editar cliente conserva el identificador y aumenta la versión');
  check((await api(`clientes/${cliente.id}`,admin,editar,'PUT')).version===2,'Reintento de edición no genera otro cambio');
  await api(`clientes/${cliente.id}`,admin,{...editar,nombre:'Sesión antigua'},'PUT',409);
  await api(`clientes/${cliente.id}`,admin,{...editar,nombre:'   ',version:actual.version},'PUT',400);
+ await api(`clientes/${cliente.id}`,admin,{...editar,rut:'76000004-0',version:actual.version},'PUT',400); // DEF-08: dígito verificador incorrecto
  await api('clientes/999999',admin,{...editar,version:1},'PUT',404);
  let branch=await api(`sucursales/${suc.id}`,admin,{nombre:'Sucursal corregida',direccion:'Dirección corregida',version:(await s()).version},'PUT');
  check(branch.clienteId===cliente.id&&branch.direccion==='Dirección corregida','Editar sucursal conserva su cliente');

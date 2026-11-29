@@ -46,7 +46,8 @@ public sealed class PgMantenedores(PgDatabase database)
     public async Task<ClienteMantenedorResponse> EditarCliente(int id,EditarClienteRequest dto,int actor)
     {
         await using var u=await database.Open(actor);var actual=await Cliente(u,id);
-        var rut=dto.Rut.Trim();var nombre=dto.Nombre.Trim();
+        // DEF-08: el RUT se guarda normalizado (76123456-0); un RUT anterior sin normalizar se actualiza al editarlo.
+        var rut=RutChileno.Normalizar(dto.Rut)??throw new ReglaInventarioException("Ingresa un RUT válido, con su dígito verificador.");var nombre=dto.Nombre.Trim();
         if(actual.Rut==rut&&actual.Nombre==nombre)return actual;
         Version(actual.Version,dto.Version);
         await u.Exec("UPDATE afrisan.\"Cliente\" SET \"RutCliente\"=@p1,\"NombreEmpresa\"=@p2 WHERE \"Id_Cliente\"=@p0",id,rut,nombre);

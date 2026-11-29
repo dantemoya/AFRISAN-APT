@@ -76,8 +76,8 @@ try{
  const tokens={Administrador:admin,Bodega:bodega,Autorizador:autorizador,Jefatura:jefatura,Tecnico:tecnico};
 
  // Catálogo: dos empresas con una sucursal cada una y dos gases.
- const norte=await api('clientes',admin,{rut:'PRUEBA-N',nombre:'Cliente Norte (prueba)'});
- const sur=await api('clientes',admin,{rut:'PRUEBA-S',nombre:'Cliente Sur (prueba)'});
+ const norte=await api('clientes',admin,{rut:'76000008-6',nombre:'Cliente Norte (prueba)'});
+ const sur=await api('clientes',admin,{rut:'76000009-4',nombre:'Cliente Sur (prueba)'});
  const sNorte=await api('sucursales',admin,{clienteId:norte.id,nombre:'Sucursal Norte',direccion:'Dirección de prueba 1'});
  const sSur=await api('sucursales',admin,{clienteId:sur.id,nombre:'Sucursal Sur',direccion:'Dirección de prueba 2'});
  const gasA=await api('refrigerantes',bodega,{codigo:'GAS-A',nombre:'Gas de prueba A'});

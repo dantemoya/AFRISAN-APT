@@ -11,7 +11,7 @@ const capturas=process.env.AFRISAN_CARPETA_RESULTADOS?path.resolve(process.env.A
 export async function validarPantallas(c){
  const {api,check,admin,bodega,tecnico,cliente,suc,gas,root,photo}=c;
  const entorno=await api('entorno');
- const vacio=await api('clientes',admin,{rut:'UI-SIN-TRABAJO',nombre:'Cliente UI sin trabajos'});
+ const vacio=await api('clientes',admin,{rut:'76000005-1',nombre:'Cliente UI sin trabajos'});
  const gasUi=await api('refrigerantes',admin,{codigo:'UI-GAS',nombre:'Gas para edición UI'});
  // D-48 (16/11/2026): el alta con peso inicial exige la foto de la balanza.
  const cilindro=await api('cilindros',admin,{ubicacionInicial:'Bodega',refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:2500,foto:photo(180)});

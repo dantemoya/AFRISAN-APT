@@ -53,7 +53,7 @@ export async function validarControl(c){
  let mensual=await api('limites/definiciones',bodega,definir(gas.id,'Mes',4000));
  const semanal=await api('limites/definiciones',bodega,definir(gas.id,'Semana',5000));
  const otroGas=await api('limites/definiciones',bodega,definir(gas2.id,'Mes',1000));
- const cliente2=await api('clientes',admin,{rut:'CONTROL-OTRO',nombre:'Otro cliente para límites'});
+ const cliente2=await api('clientes',admin,{rut:'76000007-8',nombre:'Otro cliente para límites'});
  const suc2=await api('sucursales',admin,{clienteId:cliente2.id,nombre:'Otra sucursal',direccion:'Dirección sintética'});
  const otraSucursal=await api('limites/definiciones',bodega,{...definir(gas.id,'Mes',1000),sucursalId:suc2.id});
  check((await api('limites/definiciones',bodega,definir(gas.id,'Mes',4000))).id===mensual.id,'Reintento de límite no agrega una versión idéntica');

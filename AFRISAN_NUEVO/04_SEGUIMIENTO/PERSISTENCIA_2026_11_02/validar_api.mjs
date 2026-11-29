@@ -83,7 +83,10 @@ try{
  const bodega=await login('bodega@example.invalid'),autorizador=await login('autorizador@example.invalid'),tecnico=await login('tecnico@example.invalid'),otro=await login('otro@example.invalid');
  await api('usuarios',bodega,undefined,'GET',403);
  await api('usuarios',tecnico,{nombre:'Sin',apellido:'Permiso',correo:'sin@example.invalid',rol:'Administrador',password},'POST',403);
- const cliente=await api('clientes',admin,{rut:'PRUEBA-1',nombre:'Cliente sintético'});
+ // DEF-08 (29/11/2026): el RUT se valida con su dígito verificador y se guarda sin puntos.
+ await api('clientes',admin,{rut:'PRUEBA-1',nombre:'Cliente con RUT inválido'},'POST',400);
+ const cliente=await api('clientes',admin,{rut:'76.000.001-9',nombre:'Cliente sintético'});
+ check(cliente.rut==='76000001-9','El RUT del cliente se valida y se guarda normalizado');
  const sucursal=await api('sucursales',admin,{clienteId:cliente.id,nombre:'Sucursal sintética',direccion:'Dirección de prueba'});
  const gas=await api('refrigerantes',bodega,{codigo:'PRUEBA-GAS',nombre:'Gas de prueba'});
  // D-48 (16/11/2026): el alta con peso inicial exige la foto de la balanza.

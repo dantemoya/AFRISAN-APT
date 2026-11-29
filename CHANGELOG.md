@@ -108,6 +108,9 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 - El Autorizador responde las incidencias en cualquier etapa abierta de la OT (D-41).
 
 ### Corregido
+- DEF-08 (29/11): el RUT del cliente se valida con su dígito verificador (módulo 11) al crearlo y al editarlo, en la API y en
+  la web, y se guarda sin puntos (`76123456-0`). Un cliente ya registrado con un RUT inválido se corrige al editarlo.
+  17 pruebas xUnit nuevas (501 en total) y tres comprobaciones nuevas en las baterías.
 - DEF-17 (29/11): desde la reconexión automática del 12/11, al volver la red la web llevaba a `/acceso` a quien trabajaba
   sin conexión, aunque su sesión siguiera vigente, porque aplicaba por un instante una sesión vacía. Ahora `SesionService`
   aplica la sesión una sola vez. Dos pruebas xUnit nuevas (484 en total). Todavía no se publica en Azure.

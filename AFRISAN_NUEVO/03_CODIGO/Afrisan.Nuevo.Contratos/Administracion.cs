@@ -4,7 +4,7 @@ namespace Afrisan.Nuevo.Contratos;
 public sealed record ClienteResponse(int Id, string Rut, string Nombre);
 public sealed record CrearClienteRequest
 {
-    [Required, StringLength(20)] public string Rut { get; init; } = "";
+    [Required, StringLength(20), RutChileno] public string Rut { get; init; } = "";
     [Required, StringLength(200)] public string Nombre { get; init; } = "";
 }
 public sealed record SucursalResponse(int Id, int ClienteId, string Cliente, string Nombre, string Direccion);

@@ -64,7 +64,7 @@ try{
  const admin=await login('admin@example.invalid');
  for(const rol of ['Bodega','Autorizador','Tecnico','Jefatura'])await api('usuarios',admin,{nombre:'Prueba',apellido:rol,correo:rol.toLowerCase()+'@example.invalid',rol,password});
  const bodega=await login('bodega@example.invalid'),autorizador=await login('autorizador@example.invalid'),tecnico=await login('tecnico@example.invalid'),jefatura=await login('jefatura@example.invalid');
- const cliente=await api('clientes',admin,{rut:'PRUEBA-12',nombre:'Cliente sintético'});
+ const cliente=await api('clientes',admin,{rut:'76000010-8',nombre:'Cliente sintético'});
  const sucursal=await api('sucursales',admin,{clienteId:cliente.id,nombre:'Sucursal sintética',direccion:'Dirección de prueba'});
  const gas=await api('refrigerantes',bodega,{codigo:'GAS-12',nombre:'Gas de prueba'});
  const alta=(ubicacion,peso,f)=>({ubicacionInicial:ubicacion,sucursalId:ubicacion==='Sucursal'?sucursal.id:null,refrigeranteId:gas.id,capacidadGr:10000,taraGr:1000,pesoInicialGr:peso,foto:f});
