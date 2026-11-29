@@ -14,7 +14,7 @@
                 <NavLink href="refrigerantes"><span aria-hidden="true">◈</span> Refrigerantes</NavLink>
             </AuthorizeView>
             <NavLink href="identificar"><span aria-hidden="true">⌕</span> Identificar cilindro</NavLink>
-            <AuthorizeView Roles="@RolesBi.Consulta"><NavLink href="power-bi"><span aria-hidden="true">▥</span> Power BI</NavLink></AuthorizeView>
+            @if(Sesion.Entorno?.Modo=="PostgreSQL") { <AuthorizeView Roles="@RolesGraficos.Consulta"><NavLink href="graficos"><span aria-hidden="true">▥</span> Gráficos</NavLink></AuthorizeView> }
             @if(Sesion.Entorno?.Modo=="PostgreSQL") { <AuthorizeView Roles="Administrador"><NavLink href="administracion">Administración</NavLink></AuthorizeView> }
             @if(Sesion.Entorno?.Modo=="PostgreSQL")
             {

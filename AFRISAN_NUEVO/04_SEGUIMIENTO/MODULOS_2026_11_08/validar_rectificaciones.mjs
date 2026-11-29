@@ -38,7 +38,7 @@ export async function validarRectificaciones(etapa,c){
   await api(route+'/rectificaciones/'+solicitud.id+'/resolver',autorizador,{aprobar:false,respuesta:'Cambiar una resolución firme'},'POST',409);
   const p=(await api(route+'/rectificaciones/pesajes',tecnico)).find(p=>p.id===pesaje.id);
   check(p.pesoOriginalGr===5600&&p.pesoVigenteGr===5500,'Peso aprobado actualizado con el original inmutable');
-  check((await api('power-bi/resumen',admin)).kgInstalados===4.5,'Power BI usa el peso rectificado sin duplicar operaciones');
+  check(Number((await api('graficos',admin)).indicadores.kgInstalados)===4.5,'Los gráficos usan el peso rectificado sin duplicar operaciones (antes Power BI; D-51)');
   const original=(await db.query('SELECT "PesoBrutoGr" peso FROM afrisan."Pesaje" WHERE "Id_Pesaje"=$1',[pesaje.id])).rows[0];
   check(original.peso===5600,'La aprobación no modifica la fila del pesaje original');
   const recepcion=(await api(route+'/rectificaciones/pesajes',bodega)).find(p=>p.tipo==='Recepcion'&&p.pesoOriginalGr===1750);

@@ -72,7 +72,7 @@ revisión, o **Pendiente** si depende de un hecho que todavía no ocurre.
 | Documento | Ubicación | Estado |
 | --- | --- | --- |
 | Guía técnica del código | `AFRISAN_NUEVO/03_CODIGO/README.md` | Existente |
-| Persistencia, Storage, Supabase y Power BI | `AFRISAN_NUEVO/03_CODIGO/PERSISTENCIA.md`, `STORAGE.md`, `CONEXION_SUPABASE.md`, `POWER_BI.md` | Existente |
+| Persistencia, Storage, Supabase y gráficos | `AFRISAN_NUEVO/03_CODIGO/PERSISTENCIA.md`, `STORAGE.md`, `CONEXION_SUPABASE.md`, `GRAFICOS.md` (reemplaza a `POWER_BI.md` desde el 28/11/2026) | Existente |
 | Módulos (trabajo técnico, mantenedores, costos y límites) | `AFRISAN_NUEVO/03_CODIGO/TRABAJO_TECNICO.md`, `MANTENEDORES_Y_BAJAS.md`, `COSTOS_Y_LIMITES.md` | Existente |
 | **Guía de contribución y estándares** | `CONTRIBUTING.md` | Nuevo (11/11) |
 | **Notas de versión** | `CHANGELOG.md` | Nuevo (11/11) |

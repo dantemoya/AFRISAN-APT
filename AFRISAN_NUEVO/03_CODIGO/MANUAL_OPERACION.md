@@ -46,13 +46,11 @@ responde.
 | Salud de la API | `GET /health/ready` | 200 con `"almacenamiento":"PostgreSQL"`, `"supabase":true` y `"fotografias":"SupabaseStorage"` | Diaria o con un monitor externo cada 5 minutos |
 | Conexión y esquema | `dotnet run --project AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Api -- --verificar-supabase` | Código de salida 0; 32 tablas, 9 vistas y RLS activo | Después de cada migración |
 | Fotos | `… -- --verificar-storage` | Bucket privado activo, 4 MiB, JPEG/PNG/WebP | Semanal |
-| Power BI | `… -- --verificar-powerbi` | `"estado":"CORRECTO"` con el conteo de cilindros, OT, detalles, operaciones, despachos e incidencias | Semanal |
-| Conexión de Power BI | `GET /api/v1/power-bi/tablas` sin credenciales | 200 con `"estado":"ok"` y los nombres de las tablas. Si Power BI muestra 401, renovar el token | Si el informe no se actualiza |
+| Gráficos | `… -- --verificar-graficos` | `"estado":"CORRECTO"` con los totales de los últimos 30 días | Semanal |
 | Uso del plan gratuito | Panel de Supabase: tamaño de base, Storage y egreso | Por debajo de los límites del plan | Semanal |
 | Registros de la API | Consola o panel de registros del hosting | Sin errores repetidos ni intentos de acceso masivos | Diaria |
 
-Los registros de la API no contienen contraseñas ni tokens. La emisión de tokens de
-Power BI queda registrada con la cuenta y la fecha de vencimiento.
+Los registros de la API no contienen contraseñas ni tokens.
 
 ## 4. Respaldo
 
@@ -113,14 +111,14 @@ permite comprobar después que la copia está íntegra.
 
 | Secreto | Dónde vive | Cuándo rotarlo | Efecto al rotar |
 | --- | --- | --- | --- |
-| Clave de firma JWT (`Persistencia:JwtKey`) | User Secrets o variable del hosting | Si se filtra o una vez al año | Todas las sesiones y tokens de Power BI dejan de valer; los usuarios vuelven a ingresar |
+| Clave de firma JWT (`Persistencia:JwtKey`) | User Secrets o variable del hosting | Si se filtra o una vez al año | Todas las sesiones dejan de valer; los usuarios vuelven a ingresar |
 | Contraseña de `afrisan_api` | Cadena `ConnectionStrings:AfrisanRuntime` | Si se filtra o cambia el responsable | Reiniciar la API con la nueva cadena |
 | Clave secreta de Storage (`Storage:SecretKey`) | User Secrets o variable del hosting | Si se filtra | Generar otra en Supabase, actualizar y verificar con `--verificar-storage` |
 | Conexión del propietario | Solo en el equipo del administrador, durante mantenciones | Al cambiar el propietario | No afecta a la API |
-| Token de Power BI | Parámetro del informe en Power BI | Antes de los 30 días | Descargar de nuevo el proyecto conectado o generar otro token |
 
 Nunca subir secretos a Git. El `.gitignore` excluye `.env`, `.local/` y las carpetas
-descargadas del proyecto de Power BI conectado.
+descargadas del proyecto de Power BI conectado (retirado el 28/11/2026, D-51: la API ya
+rechaza esos tokens).
 
 ## 7. Cuentas de usuario
 
@@ -160,4 +158,4 @@ incidente involucra datos personales, aplicar además el
 **Diaria:** salud de la API; errores en los registros.
 **Semanal:** respaldo de base y fotos; uso del plan de Supabase; verificación de Storage.
 **Mensual:** prueba de restauración; revisión de cuentas activas; actualización de
-paquetes con `dotnet list package --vulnerable`; vigencia del token de Power BI.
+paquetes con `dotnet list package --vulnerable`.

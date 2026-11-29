@@ -19,7 +19,6 @@ public class ApiMemoria : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
         builder.UseSetting("Persistencia:Modo", "Memoria");
         builder.UseSetting("Seguridad:LoginPorMinuto", LoginPorMinuto.ToString());
-        builder.UseSetting("PowerBiDemo:ArchivoConfiguracion", Path.Combine(Path.GetTempPath(), $"afrisan-pruebas-{Guid.NewGuid():N}.json"));
     }
 
     public async Task<HttpClient> Cliente(string correo)

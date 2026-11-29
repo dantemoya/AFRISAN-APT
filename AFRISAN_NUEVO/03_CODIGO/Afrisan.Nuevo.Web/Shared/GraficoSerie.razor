@@ -1,0 +1,184 @@
+@* Columnas por período (D-51). Se dibuja en píxeles reales: graficos.js informa el ancho del contenedor, así el texto
+   no se deforma y las columnas no pasan de 24 px. Sin estilos en línea (CSP): la geometría va en atributos SVG y el
+   color en clases de app.css. Al pasar el puntero, tocar o recorrer con las flechas se muestra el valor del período;
+   la tabla de datos tiene los mismos valores sin depender del puntero. *@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@using System.Globalization
+@using Microsoft.JSInterop
+
+<section class="panel graf-panel graf-serie" aria-labelledby="@id">
+    <div class="graf-cabecera"><h3 id="@id">@Titulo</h3>@ChildContent</div>
+    @if (Nota is not null) { <p class="graf-nota">@Nota</p> }
+    <div class="graf-lienzo" @ref="lienzo">
+        @if (Puntos.Length == 0 || Puntos.All(p => p.Valor <= 0))
+        {
+            <p class="muted graf-vacio">@Vacio</p>
+        }
+        else
+        {
+            var marcas = GraficosCalculo.Marcas(Puntos.Max(p => p.Valor), Enteros);
+            var tope = marcas[^1];
+            var izquierda = 12 + marcas.Max(m => GraficosCalculo.Compacto(m).Length) * 6.6;
+            var w = Math.Max(160, ancho);
+            var plotW = Math.Max(40, w - izquierda - Derecha);
+            var plotH = Alto - Arriba - Abajo;
+            var slot = plotW / Puntos.Length;
+            var columna = Math.Min(24, Math.Max(1, Math.Min(slot * 0.72, slot - 2)));
+            var rotulo = Puntos.Max(p => GraficosCalculo.Rotulo(p, Granularidad).Length) * 6.4 + 10;
+            var paso = Math.Max(1, (int)Math.Ceiling(rotulo / slot));
+            double Y(decimal v) => Arriba + plotH - (double)(v / tope) * plotH;
+            <svg class="graf-svg @(activo is null ? "" : "hay-activo")" width="@N(w)" height="@Alto" viewBox="0 0 @N(w) @Alto"
+                 tabindex="0" role="group" aria-label="@($"{Titulo}: {Puntos.Length} períodos. Usa las flechas izquierda y derecha para recorrerlos.")"
+                 aria-describedby="@(id + "-lectura")" @onfocus="Enfocar" @onblur="Soltar" @onmouseleave="Soltar">
+                @foreach (var m in marcas)
+                {
+                    var y = Y(m);
+                    @* Dentro de un bloque de código, Razor toma <text> como su propia etiqueta: el <g> deja el <text> de SVG como marcado. *@
+                    <g><line class="@(m == 0 ? "graf-base" : "graf-grilla")" x1="@N(izquierda)" x2="@N(w - Derecha)" y1="@N(y)" y2="@N(y)" /><text class="graf-eje" x="@N(izquierda - 6)" y="@N(y + 4)" text-anchor="end">@GraficosCalculo.Compacto(m)</text></g>
+                }
+                @for (var i = 0; i < Puntos.Length; i++)
+                {
+                    var indice = i;
+                    var p = Puntos[i];
+                    var x = izquierda + i * slot + (slot - columna) / 2;
+                    var alto = (double)(p.Valor / tope) * plotH;
+                    if (p.Valor > 0) { <path class="graf-col @(activo == i ? "activa" : "")" d="@Columna(x, Arriba + plotH - alto, columna, Math.Max(alto, 1))" /> }
+                    if (i % paso == 0) { <g><text class="graf-eje" x="@N(izquierda + (i + 0.5) * slot)" y="@N(Alto - 10)" text-anchor="middle">@GraficosCalculo.Rotulo(p, Granularidad)</text></g> }
+                    <rect class="graf-hit" x="@N(izquierda + i * slot)" y="@Arriba" width="@N(slot)" height="@N(plotH)"
+                          @onmouseenter="() => Activar(indice)" @onclick="() => Activar(indice)" />
+                }
+                @if (activo is int a && a < Puntos.Length)
+                {
+                    var p = Puntos[a];
+                    var valor = Valor(p.Valor);
+                    var periodo = GraficosCalculo.Periodo(p, Granularidad);
+                    var tw = Math.Max(valor.Length * 7.6, periodo.Length * 6.4) + 20;
+                    var cx = izquierda + (a + 0.5) * slot;
+                    var tx = Math.Clamp(cx - tw / 2, 0, Math.Max(0, w - tw));
+                    var ty = Math.Max(0, Y(p.Valor) - 52);
+                    <line class="graf-guia" x1="@N(cx)" x2="@N(cx)" y1="@N(ty + 44)" y2="@N(Arriba + plotH)" />
+                    <g class="graf-tip" transform="translate(@N(tx) @N(ty))" aria-hidden="true">
+                        <rect width="@N(tw)" height="44" rx="6" />
+                        <text class="graf-tip-valor" x="10" y="19">@valor</text>
+                        <text class="graf-tip-periodo" x="10" y="35">@periodo</text>
+                    </g>
+                }
+            </svg>
+        }
+    </div>
+    <p id="@(id + "-lectura")" class="solo-lector" aria-live="polite">@Lectura()</p>
+    @if (Puntos.Any(p => p.Valor > 0))
+    {
+        <details class="graf-tabla">
+            <summary>Ver tabla de datos</summary>
+            <table>
+                <thead><tr><th scope="col">Período</th><th scope="col">@Encabezado</th></tr></thead>
+                <tbody>
+                    @foreach (var p in Puntos)
+                    {
+                        <tr><td>@GraficosCalculo.Periodo(p, Granularidad)</td><td>@Valor(p.Valor)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </details>
+    }
+</section>
+
+@code {
+    private const int Alto = 240, Arriba = 14, Abajo = 30, Derecha = 8;
+
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string? Nota { get; set; }
+    [Parameter, EditorRequired] public GraficoPunto[] Puntos { get; set; } = [];
+    [Parameter] public Granularidad Granularidad { get; set; }
+    [Parameter] public string Unidad { get; set; } = "";
+    /// <summary>Unidad para el valor 1, si cambia: «incidencia».</summary>
+    [Parameter] public string? Singular { get; set; }
+    [Parameter] public int Decimales { get; set; }
+    /// <summary>Conteos: el eje no muestra fracciones.</summary>
+    [Parameter] public bool Enteros { get; set; }
+    /// <summary>Encabezado de la columna de valores en la tabla de datos.</summary>
+    [Parameter] public string Encabezado { get; set; } = "Valor";
+    [Parameter] public string Vacio { get; set; } = "Sin registros en el período para estos filtros.";
+    /// <summary>Controles que van junto al título, por ejemplo el selector de medida.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly string id = "graf-" + Guid.NewGuid().ToString("N")[..8];
+    private ElementReference lienzo;
+    private DotNetObjectReference<GraficoSerie>? referencia;
+    private IJSObjectReference? observador;
+    private double ancho = 640;
+    private int? activo;
+    private GraficoPunto[] anteriores = [];
+
+    protected override void OnParametersSet()
+    {
+        // Otros datos (filtros o medida): se cierra la lectura del período anterior.
+        if (!ReferenceEquals(anteriores, Puntos)) { anteriores = Puntos; activo = null; }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool primera)
+    {
+        if (!primera) return;
+        referencia = DotNetObjectReference.Create(this);
+        observador = await JS.InvokeAsync<IJSObjectReference>("afrisanGraficos.observar", lienzo, referencia);
+    }
+
+    [JSInvokable]
+    public void Redimensionar(int nuevo)
+    {
+        if (nuevo <= 0 || Math.Abs(nuevo - ancho) < 1) return;
+        ancho = nuevo;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void Tecla(string tecla)
+    {
+        if (Puntos.Length == 0) return;
+        var ultimo = Puntos.Length - 1;
+        activo = tecla switch
+        {
+            "Home" => 0,
+            "End" => ultimo,
+            "ArrowLeft" => Math.Max(0, (activo ?? 1) - 1),
+            "ArrowRight" => Math.Min(ultimo, (activo ?? -1) + 1),
+            _ => activo
+        };
+        StateHasChanged();
+    }
+
+    private void Activar(int indice) => activo = indice;
+    private void Soltar() => activo = null;
+    // Con el teclado se parte en el último período con registros, el más reciente que interesa leer.
+    private void Enfocar() => activo ??= Math.Max(0, Array.FindLastIndex(Puntos, p => p.Valor > 0));
+
+    private string Valor(decimal valor)
+    {
+        var unidad = valor == 1 && Singular is not null ? Singular : Unidad;
+        return GraficosCalculo.Numero(valor, Decimales) + (unidad.Length > 0 ? " " + unidad : "");
+    }
+    private string Lectura() => activo is int a && a < Puntos.Length
+        ? $"{GraficosCalculo.Periodo(Puntos[a], Granularidad)}: {Valor(Puntos[a].Valor)}" : "";
+
+    // Los números de los atributos SVG van con punto decimal, sea cual sea la cultura del navegador.
+    private static string N(double valor) => valor.ToString("0.##", CultureInfo.InvariantCulture);
+
+    /// <summary>Columna con el extremo superior redondeado (4 px) y la base recta, como pide la guía de gráficos.</summary>
+    private static string Columna(double x, double y, double w, double h)
+    {
+        var r = Math.Min(4, Math.Min(w / 2, h));
+        return $"M{N(x)},{N(y + h)}V{N(y + r)}Q{N(x)},{N(y)} {N(x + r)},{N(y)}H{N(x + w - r)}Q{N(x + w)},{N(y)} {N(x + w)},{N(y + r)}V{N(y + h)}Z";
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (observador is not null)
+        {
+            try { await observador.InvokeVoidAsync("soltar"); await observador.DisposeAsync(); }
+            catch (JSDisconnectedException) { }
+        }
+        referencia?.Dispose();
+    }
+}

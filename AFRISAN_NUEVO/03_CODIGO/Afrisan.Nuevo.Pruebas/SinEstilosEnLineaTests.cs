@@ -40,7 +40,8 @@ public sealed partial class SinEstilosEnLineaTests
                 .Any(c => c is "bin" or "obj"))
             .ToArray();
         // Que la búsqueda no quede vacía sin darnos cuenta.
-        Assert.Contains(archivos, a => a.EndsWith(Path.Combine("Pages", "PowerBi.razor")));
+        Assert.Contains(archivos, a => a.EndsWith(Path.Combine("Pages", "Graficos.razor")));
+        Assert.Contains(archivos, a => a.EndsWith(Path.Combine("Shared", "GraficoSerie.razor")));
         Assert.Contains(archivos, a => a.EndsWith(Path.Combine("wwwroot", "index.html")));
 
         var hallazgos = archivos

@@ -71,7 +71,7 @@ y definir estas variables de entorno en el hosting (nunca en Git):
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` si el hosting termina TLS en un proxy (Azure App Service, Render, etc.) |
 | `Seguridad__LoginPorMinuto` | Opcional; 10 por defecto |
 | `Seguridad__ApiPorMinuto` | Opcional; límite global por usuario/IP, 300/min por defecto (0 lo desactiva) |
-| `PowerBi__ReportId`, `PowerBi__TenantId` | Opcional; informe privado de la empresa |
+| `PowerBi__*`, `PowerBiDemo__*` | Ya no se usan desde el 28/11/2026 (D-51); si quedan definidas, la API las ignora |
 
 Comprobar después de publicar:
 

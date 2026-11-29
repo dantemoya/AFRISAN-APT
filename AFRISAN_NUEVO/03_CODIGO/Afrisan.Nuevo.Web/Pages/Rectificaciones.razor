@@ -15,7 +15,7 @@ else if (ot is not null)
         <div class="table-wrap"><table><thead><tr><th>Cilindro</th><th>Registro</th><th>Original</th><th>Vigente</th></tr></thead><tbody>
         @foreach (var p in pesajes) { <tr><td>@p.Cilindro</td><td>@p.Tipo</td><td>@Formato.Gramos(p.PesoOriginalGr)</td><td>@Formato.Gramos(p.PesoVigenteGr)</td></tr> }
         </tbody></table></div>
-        <p class="field-help">Las consultas de inventario y Power BI usan el peso vigente. Las fotos y los pesajes originales permanecen en el historial de la OT.</p>
+        <p class="field-help">Las consultas de inventario y los gráficos usan el peso vigente. Las fotos y los pesajes originales permanecen en el historial de la OT.</p>
     </section>
     @if (ot.Estado == "Cerrada") { <div class="notice info">OT cerrada: las rectificaciones están bloqueadas.</div> }
     else if (Sesion.Sesion?.Rol is "Tecnico" or "Bodega")

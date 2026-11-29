@@ -1,0 +1,71 @@
+@* D-45: consumo por sucursal (kg instalados) con los kg solicitados, por semana o mes, y un color por empresa cliente.
+   Sin estilos en línea (CSP): el color de cada empresa es una de las clases .cliente-0 a .cliente-7 de app.css y el
+   largo de cada barra va en el atributo width de un svg anidado. El color sigue a la empresa, no a su posición: se
+   asigna por el orden alfabético de todas las empresas del corte, así no cambia al pasar de semana a mes. *@
+@using System.Globalization
+
+<section class="panel graf-panel graf-consumo" aria-labelledby="@id">
+    <div class="graf-cabecera">
+        <h3 id="@id">Consumo de refrigerante por sucursal</h3>
+        <div class="graf-alternar" role="group" aria-label="Agrupar el consumo por">
+            @foreach (var p in new[] { "Semana", "Mes" })
+            {
+                var opcion = p;
+                <button type="button" class="btn @(periodo == opcion ? "primary" : "secondary")" aria-pressed="@(periodo == opcion ? "true" : "false")" @onclick="() => periodo = opcion">@opcion</button>
+            }
+        </div>
+    </div>
+    <p class="graf-nota">Barra de color: kg netos instalados en la sucursal, con la misma regla de los límites. Barra gris: kg solicitados por el cliente en OT no anuladas.</p>
+    @{
+        var clientes = Filas.Select(x => x.Cliente ?? "Sin cliente").Distinct().Order(StringComparer.Create(Cultura, true)).ToArray();
+        var filas = Filas.Where(x => x.Periodo == periodo).ToArray();
+        var maximo = filas.Length == 0 ? 0m : filas.Max(x => Math.Max(x.KgInstalados, x.KgSolicitados));
+        string Color(string? cliente) => $"cliente-{Math.Max(0, Array.IndexOf(clientes, cliente ?? "Sin cliente")) % ColoresClientes}";
+    }
+    @if (filas.Length == 0 || maximo <= 0)
+    {
+        <p class="muted graf-vacio">Sin registros para estos filtros.</p>
+    }
+    else
+    {
+        <div class="graf-leyenda" aria-label="Colores por empresa">
+            @foreach (var c in clientes) { <span><i class="graf-muestra @Color(c)"></i>@c</span> }
+            <span><i class="graf-muestra solicitado"></i>Kg solicitados</span>
+        </div>
+        @foreach (var grupo in filas.GroupBy(x => x.Inicio).OrderBy(g => g.Key))
+        {
+            <h4>@Etiqueta(grupo.Key)</h4>
+            <ul aria-label="@Etiqueta(grupo.Key)">
+                @foreach (var f in grupo)
+                {
+                    <li>
+                        <div class="graf-fila"><span>@f.Sucursal<small>@(f.Cliente ?? "Sin cliente")</small></span><strong>@Kg(f.KgInstalados) · solicitados @Kg(f.KgSolicitados)</strong></div>
+                        <div class="graf-par" role="img" aria-label="@($"{f.Sucursal}: {Kg(f.KgInstalados)} instalados y {Kg(f.KgSolicitados)} solicitados")">
+                            <svg class="graf-pista" width="100%" height="12" aria-hidden="true" focusable="false">
+                                <svg width="@GraficosCalculo.Porcentaje(f.KgInstalados, maximo)" height="12"><rect class="@Color(f.Cliente)" width="100%" height="12" rx="4" /><rect class="@Color(f.Cliente)" width="4" height="12" /></svg>
+                            </svg>
+                            <svg class="graf-pista" width="100%" height="6" aria-hidden="true" focusable="false">
+                                <svg width="@GraficosCalculo.Porcentaje(f.KgSolicitados, maximo)" height="6"><rect class="solicitado" width="100%" height="6" rx="3" /><rect class="solicitado" width="3" height="6" /></svg>
+                            </svg>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    }
+</section>
+
+@code {
+    private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-CL");
+    private const int ColoresClientes = 8;
+
+    [Parameter, EditorRequired] public GraficoConsumo[] Filas { get; set; } = [];
+
+    private readonly string id = "graf-" + Guid.NewGuid().ToString("N")[..8];
+    private string periodo = "Mes";
+
+    private static string Kg(decimal valor) => GraficosCalculo.Numero(valor, 2) + " kg";
+    private string Etiqueta(DateOnly inicio) => periodo == "Semana"
+        ? $"Semana del {inicio.ToString("dd'/'MM", Cultura)} al {inicio.AddDays(6).ToString("dd'/'MM'/'yyyy", Cultura)}"
+        : inicio.ToString("MMMM 'de' yyyy", Cultura);
+}

@@ -1,0 +1,48 @@
+@* Barras horizontales de una sola serie (D-51). Cada fila escribe el nombre y el valor, así que la lista es también
+   la vista de tabla. Sin estilos en línea (CSP): el largo va en el atributo width de un svg anidado y el color en una
+   clase de app.css. El svg anidado recorta el cuadrado que deja recto el extremo de la base. *@
+<section class="panel graf-panel" aria-labelledby="@id">
+    <h3 id="@id">@Titulo</h3>
+    @if (Nota is not null) { <p class="graf-nota">@Nota</p> }
+    @if (Grupos.Length == 0 || Grupos.All(g => g.Valor <= 0))
+    {
+        <p class="muted graf-vacio">@Vacio</p>
+    }
+    else
+    {
+        var maximo = Grupos.Max(g => g.Valor);
+        <ul class="graf-barras">
+            @foreach (var g in Grupos)
+            {
+                <li>
+                    <div class="graf-fila"><span>@(Etiqueta?.Invoke(g.Nombre) ?? g.Nombre)</span><strong>@Valor(g.Valor)</strong></div>
+                    <svg class="graf-pista" width="100%" height="12" aria-hidden="true" focusable="false">
+                        <svg width="@GraficosCalculo.Porcentaje(g.Valor, maximo)" height="12"><rect class="@Clase" width="100%" height="12" rx="4" /><rect class="@Clase" width="4" height="12" /></svg>
+                    </svg>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string? Nota { get; set; }
+    [Parameter, EditorRequired] public GraficoGrupo[] Grupos { get; set; } = [];
+    /// <summary>Unidad que sigue al valor: «cilindros», «OT», «kg», «CLP».</summary>
+    [Parameter] public string Unidad { get; set; } = "";
+    /// <summary>Unidad para el valor 1, si cambia: «cilindro».</summary>
+    [Parameter] public string? Singular { get; set; }
+    [Parameter] public int Decimales { get; set; }
+    /// <summary>Texto que se muestra para cada nombre, por ejemplo el estado legible.</summary>
+    [Parameter] public Func<string, string>? Etiqueta { get; set; }
+    [Parameter] public string Clase { get; set; } = "serie-0";
+    [Parameter] public string Vacio { get; set; } = "Sin registros para estos filtros.";
+
+    private readonly string id = "graf-" + Guid.NewGuid().ToString("N")[..8];
+    private string Valor(decimal valor)
+    {
+        var unidad = valor == 1 && Singular is not null ? Singular : Unidad;
+        return GraficosCalculo.Numero(valor, Decimales) + (unidad.Length > 0 ? " " + unidad : "");
+    }
+}

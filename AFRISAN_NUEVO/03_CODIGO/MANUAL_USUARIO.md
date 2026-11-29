@@ -87,16 +87,15 @@ Menú: **Resumen**, **Órdenes de trabajo**, **Inventario**, **Refrigerantes**, 
 
 ## 6. Jefatura
 
-Menú: **Resumen**, **Órdenes de trabajo**, **Inventario**, **Refrigerantes**, **Identificar cilindro**, **Power BI**, **Mantenedores**, **Precios y costos** y **Límites por sucursal**.
+Menú: **Resumen**, **Órdenes de trabajo**, **Inventario**, **Refrigerantes**, **Identificar cilindro**, **Gráficos**, **Mantenedores**, **Precios y costos** y **Límites por sucursal**.
 
-- **Power BI:** ver el informe publicado. En `/power-bi/operativo` hay una vista previa con filtros por período, sucursal, gas y técnico, y la descarga del paquete para Power BI Desktop.
-- **Conexión de Power BI a la API:** en `/power-bi/operativo`, la forma más simple es **Descargar Power BI conectado**: entrega el proyecto listo, con un token de solo lectura que dura 30 días. Descomprímelo fuera del repositorio, abre `AFRISAN.pbip` y pulsa **Actualizar** (credencial **Anónimo**). También puedes pedir solo el token con **Generar token para Power BI**; cópialo de inmediato porque no se vuelve a mostrar. Los pasos y los errores frecuentes están en [POWER_BI.md](POWER_BI.md). Para revocarlo antes, cambia la contraseña de la cuenta que lo generó.
+- **Gráficos:** indicadores y gráficos de inventario, órdenes de trabajo, trabajo en terreno, consumo por sucursal y valoración del refrigerante. Elige el período (o un atajo: 7, 30 o 90 días, 12 meses), la sucursal, el gas o el técnico y pulsa **Aplicar filtros**: los filtros valen para todos los gráficos. En *Actividad en el período* eliges qué medir y si agrupar por día, semana o mes; al pasar el puntero o tocar una columna se ve su valor, y **Ver tabla de datos** muestra todos los valores. Las reglas de cada indicador están en [GRAFICOS.md](GRAFICOS.md).
 - **Precios y costos:** consultar precios por gramo y valoraciones guardadas. Solo el Administrador las registra.
 - **Límites:** definir límites, bloquear o habilitar la edición por Bodega y registrar la conclusión cuando una medición supera el límite (**Revisar exceso**).
 
 ## 7. Administrador
 
-Menú: todas las pantallas de consulta, más **Administración**, **Mantenedores**, **Bajas de cilindros**, **Precios y costos** y **Power BI**.
+Menú: todas las pantallas de consulta, más **Administración**, **Mantenedores**, **Bajas de cilindros**, **Precios y costos** y **Gráficos**.
 
 - **Usuarios (`/administracion`):**
   - crea una cuenta con correo, rol y una contraseña inicial de al menos 12 caracteres;
@@ -109,7 +108,7 @@ Menú: todas las pantallas de consulta, más **Administración**, **Mantenedores
   - registra el precio por gramo en CLP, EUR, USD o UF, con su fecha de vigencia;
   - para otras monedas, ingresa el valor manual de CLP por unidad;
   - para valorar una operación confirmada, elige el precio de su gas y escribe los gramos que se valoran.
-- **Power BI:** en *Conectar informe público*, pega el enlace `https://app.powerbi.com/view?r=...`. Ese enlace es público en internet: el informe debe contener solo datos simulados.
+- **Gráficos:** los mismos de Jefatura. Las valoraciones que registras en *Precios y costos* se suman al costo del refrigerante.
 
 ## 8. Mensajes frecuentes
 

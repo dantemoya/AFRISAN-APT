@@ -1,0 +1,207 @@
+@page "/graficos"
+@attribute [Authorize(Roles = RolesGraficos.Consulta)]
+@inject InventarioClient Api
+@inject SesionService Sesion
+@using System.Globalization
+
+@* Módulo de gráficos de AFRISAN (D-51): reemplaza la integración con Power BI. La API agrega los registros y esta
+   página los dibuja con componentes SVG propios (Shared/Grafico*.razor). Los filtros se aplican a todos los gráficos. *@
+<PageTitle>Gráficos · AFRISAN</PageTitle>
+<div class="page-heading">
+    <div><span class="eyebrow">INFORMACIÓN PARA GESTIÓN</span><h1>Gráficos</h1><p>Inventario, órdenes de trabajo, trabajo en terreno y valoración del refrigerante, calculados por AFRISAN con los registros actuales.</p></div>
+</div>
+@if (error is not null) { <div class="notice error" role="alert">@error</div> }
+@if (!persistente)
+{
+    <div class="notice info">Este módulo necesita la conexión PostgreSQL. Abre la instalación con registros persistentes.</div>
+}
+else
+{
+    <section class="panel graf-filtros" aria-label="Filtros de los gráficos">
+        <div class="graf-rapidos" role="group" aria-label="Período rápido">
+            @foreach (var (texto, dias, meses) in Rapidos)
+            {
+                var d = dias; var m = meses;
+                <button type="button" class="btn secondary" disabled="@cargando" @onclick="() => Rapido(d, m)">@texto</button>
+            }
+        </div>
+        <div class="filter-bar">
+            <div><label for="graf-desde">Desde</label><input id="graf-desde" type="date" @bind="desde" disabled="@cargando" /></div>
+            <div><label for="graf-hasta">Hasta</label><input id="graf-hasta" type="date" @bind="hasta" disabled="@cargando" /></div>
+            <div><label for="graf-sucursal">Sucursal</label><select id="graf-sucursal" @bind="sucursalId" disabled="@cargando"><option value="">Todas</option>@foreach (var x in datos?.Sucursales ?? []) { <option value="@x.Id">@x.Nombre</option> }</select></div>
+            <div><label for="graf-refrigerante">Refrigerante</label><select id="graf-refrigerante" @bind="refrigeranteId" disabled="@cargando"><option value="">Todos</option>@foreach (var x in datos?.Refrigerantes ?? []) { <option value="@x.Id">@x.Nombre</option> }</select></div>
+            <div><label for="graf-tecnico">Técnico</label><select id="graf-tecnico" @bind="tecnicoId" disabled="@cargando"><option value="">Todos</option>@foreach (var x in datos?.Tecnicos ?? []) { <option value="@x.Id">@x.Nombre</option> }</select></div>
+        </div>
+        <div class="form-actions"><button class="btn subtle" disabled="@cargando" @onclick="Limpiar">Restablecer</button><button class="btn primary" disabled="@cargando" @onclick="Cargar">@(cargando ? "Consultando…" : "Aplicar filtros")</button></div>
+    </section>
+    @if (datos is { } g)
+    {
+        var i = g.Indicadores;
+        <p class="muted graf-corte" role="status">Corte: @g.GeneradoUtc.ToLocalTime().ToString("dd'/'MM'/'yyyy HH:mm:ss", Cultura) · Período: @Fecha(g.Desde) al @Fecha(g.Hasta) (hora de Chile). Los filtros se aplican a todos los gráficos.</p>
+        <nav class="graf-indice" aria-label="Secciones de la página">
+            <a href="graficos#actividad">Actividad</a><a href="graficos#inventario">Inventario</a><a href="graficos#ordenes">Órdenes</a><a href="graficos#refrigerante">Refrigerante</a><a href="graficos#consumo">Consumo</a><a href="graficos#valoracion">Valoración</a>
+        </nav>
+        <div class="graf-contenido @(cargando ? "cargando" : "")" aria-busy="@(cargando ? "true" : "false")">
+            <div class="metric-grid graf-kpis">
+                <div class="metric"><span>Cilindros al corte</span><strong>@Entero(i.Cilindros)</strong><small>@Entero(i.SinPesaje) sin pesaje · no usa filtro de fecha</small></div>
+                <div class="metric"><span>OT abiertas</span><strong>@Entero(i.OrdenesAbiertas)</strong><small>Creadas en el período · @Entero(i.OrdenesCerradas) cerradas@(i.OrdenesAnuladas > 0 ? $" · {Entero(i.OrdenesAnuladas)} anuladas" : "")</small></div>
+                <div class="metric"><span>Kg instalados</span><strong>@Kg(i.KgInstalados)</strong><small>Operaciones confirmadas en el período</small></div>
+                <div class="metric"><span>Retirados pendientes</span><strong>@Entero(i.RetiradosPendientes)</strong><small>Reemplazos del período aún sin recepción</small></div>
+                <div class="metric"><span>Incidencias abiertas</span><strong>@Entero(i.IncidenciasAbiertas)</strong><small>@Entero(i.Incidencias) registradas en el período</small></div>
+                <div class="metric"><span>Costo de refrigerante</span><strong>@Clp(i.CostoClp)</strong><small>Valoraciones del período con conversión a CLP</small></div>
+            </div>
+
+            <h2 id="actividad" class="graf-seccion">Actividad en el período</h2>
+            <GraficoSerie Titulo="@medida.Titulo" Nota="@NotaSerie()" Puntos="serie" Granularidad="granularidad" Unidad="@medida.Unidad" Singular="@medida.Singular"
+                          Decimales="@medida.Decimales" Enteros="@medida.Enteros" Encabezado="@medida.Encabezado">
+                <div class="graf-controles">
+                    <div class="graf-alternar" role="group" aria-label="Medida del gráfico">
+                        @foreach (var x in Medidas)
+                        {
+                            var opcion = x;
+                            <button type="button" class="btn @(medida == opcion ? "primary" : "secondary")" aria-pressed="@(medida == opcion ? "true" : "false")" @onclick="() => CambiarMedida(opcion)">@opcion.Boton</button>
+                        }
+                    </div>
+                    <div class="graf-alternar" role="group" aria-label="Agrupar por">
+                        @foreach (var x in Granularidades(g))
+                        {
+                            var opcion = x;
+                            <button type="button" class="btn @(granularidad == opcion ? "primary" : "secondary")" aria-pressed="@(granularidad == opcion ? "true" : "false")" @onclick="() => CambiarGranularidad(opcion)">@NombreGranularidad(opcion)</button>
+                        }
+                    </div>
+                </div>
+            </GraficoSerie>
+
+            <h2 id="inventario" class="graf-seccion">Inventario al corte</h2>
+            <p class="graf-ayuda">Estado actual de los cilindros, con los filtros de sucursal, refrigerante y técnico. No usa las fechas.</p>
+            <div class="graf-grid">
+                <GraficoBarras Titulo="Cilindros por estado" Grupos="g.InventarioPorEstado" Unidad="cilindros" Singular="cilindro" Etiqueta="Formato.Estado" />
+                <GraficoBarras Titulo="Cilindros por ubicación" Grupos="g.InventarioPorUbicacion" Unidad="cilindros" Singular="cilindro" Etiqueta="Ubicacion" />
+                <GraficoBarras Titulo="Cilindros por refrigerante" Grupos="g.InventarioPorRefrigerante" Unidad="cilindros" Singular="cilindro" />
+            </div>
+
+            <h2 id="ordenes" class="graf-seccion">Órdenes de trabajo</h2>
+            <p class="graf-ayuda">OT creadas en el período, en todos sus estados. Una OT anulada no cuenta como abierta ni como cerrada.</p>
+            <div class="graf-grid">
+                <GraficoBarras Titulo="OT por estado" Grupos="g.OrdenesPorEstado" Unidad="OT" Etiqueta="Formato.Estado" />
+                <GraficoBarras Titulo="OT por sucursal" Grupos="g.OrdenesPorSucursal" Unidad="OT" />
+                <GraficoBarras Titulo="OT por técnico" Grupos="g.OrdenesPorTecnico" Unidad="OT" />
+            </div>
+
+            <h2 id="refrigerante" class="graf-seccion">Refrigerante solicitado, autorizado e instalado</h2>
+            <GraficoBarrasAgrupadas Titulo="Kg por refrigerante" Series="EtapasRefrigerante" Filas="filasRefrigerante" Unidad="kg" Decimales="2"
+                                    Nota="Solicitados y autorizados: OT no anuladas creadas en el período. Instalados: peso neto al instalar, en operaciones confirmadas en el período." />
+
+            <h2 id="consumo" class="graf-seccion">Consumo por sucursal</h2>
+            <GraficoConsumoSucursal Filas="g.ConsumoPorSucursal" />
+
+            <h2 id="valoracion" class="graf-seccion">Valoración de refrigerante</h2>
+            <div class="metric-grid graf-kpis">
+                <div class="metric"><span>Kg valorados</span><strong>@Kg(i.KgValorados)</strong><small>Gramos declarados en las valoraciones</small></div>
+                <div class="metric"><span>Operaciones valoradas</span><strong>@Entero(i.OperacionesValoradas)</strong><small>Operaciones con al menos una valoración</small></div>
+                <div class="metric"><span>Sin conversión a CLP</span><strong>@Entero(i.ValoracionesSinConversion)</strong><small>Valoraciones sin valor de cambio; no suman al costo</small></div>
+            </div>
+            <GraficoBarras Titulo="Costo CLP por refrigerante" Grupos="g.CostoPorRefrigerante" Unidad="CLP"
+                           Nota="Precio por gramo y cambio guardados en cada valoración. No representa facturación." Vacio="Sin valoraciones con conversión a CLP en el período." />
+        </div>
+    }
+    else if (cargando)
+    {
+        <p role="status">Cargando gráficos…</p>
+    }
+}
+
+@code {
+    private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-CL");
+    private static readonly (string Texto, int Dias, int Meses)[] Rapidos =
+        [("Últimos 7 días", 7, 0), ("Últimos 30 días", 30, 0), ("Últimos 90 días", 90, 0), ("Últimos 12 meses", 0, 12)];
+    private static readonly string[] EtapasRefrigerante = ["Solicitados", "Autorizados", "Instalados"];
+
+    /// <summary>Una medida de la serie de tiempo. Cada una se dibuja sola, con su propio eje.</summary>
+    private sealed record Medida(string Boton, string Titulo, string Unidad, string Encabezado, int Decimales, bool Enteros, Func<GraficoDia, decimal> Valor, string? Singular = null);
+    private static readonly Medida[] Medidas =
+    [
+        new("Kg instalados", "Kg instalados", "kg", "Kg instalados", 2, false, d => d.KgInstalados),
+        new("OT creadas", "OT creadas", "OT", "OT creadas", 0, true, d => d.OrdenesCreadas),
+        new("Incidencias", "Incidencias registradas", "incidencias", "Incidencias", 0, true, d => d.Incidencias, "incidencia"),
+        new("Costo CLP", "Costo de refrigerante", "CLP", "Costo CLP", 0, false, d => d.CostoClp),
+    ];
+
+    private GraficosResponse? datos;
+    private DateTime? desde, hasta;
+    private int? sucursalId, tecnicoId;
+    private long? refrigeranteId;
+    private bool cargando;
+    private string? error;
+    private Medida medida = Medidas[0];
+    private Granularidad granularidad;
+    private bool granularidadElegida;
+    private GraficoPunto[] serie = [];
+    private GraficoBarrasAgrupadas.Fila[] filasRefrigerante = [];
+
+    private bool persistente => Sesion.Entorno?.Modo == "PostgreSQL";
+    protected override Task OnInitializedAsync() => persistente ? Cargar() : Task.CompletedTask;
+
+    private async Task Cargar()
+    {
+        if (cargando) return;
+        cargando = true; error = null;
+        try
+        {
+            if (desde > hasta) throw new InvalidOperationException("La fecha inicial debe ser anterior o igual a la final.");
+            var g = await Api.GraficosAsync(desde, hasta, sucursalId, refrigeranteId, tecnicoId);
+            datos = g;
+            desde = g.Desde.ToDateTime(TimeOnly.MinValue); hasta = g.Hasta.ToDateTime(TimeOnly.MinValue);
+            filasRefrigerante = [.. g.KgPorRefrigerante.Select(r => new GraficoBarrasAgrupadas.Fila(r.Refrigerante, [r.KgSolicitados, r.KgAutorizados, r.KgInstalados]))];
+            // La agrupación sugerida depende del largo del período, salvo que el usuario haya elegido otra que siga disponible.
+            if (!granularidadElegida || !Granularidades(g).Contains(granularidad)) { granularidad = GraficosCalculo.Elegir(g.Desde, g.Hasta); granularidadElegida = false; }
+            ArmarSerie();
+        }
+        // Si falla, se conservan los gráficos anteriores y el aviso explica el problema.
+        catch (Exception ex) { error = Formato.Error(ex); }
+        finally { cargando = false; }
+    }
+
+    private Task Limpiar() { desde = null; hasta = null; sucursalId = null; refrigeranteId = null; tecnicoId = null; granularidadElegida = false; return Cargar(); }
+
+    private Task Rapido(int dias, int meses)
+    {
+        var hoy = DateTime.Today;
+        hasta = hoy;
+        desde = meses > 0 ? hoy.AddMonths(-meses).AddDays(1) : hoy.AddDays(1 - dias);
+        granularidadElegida = false;
+        return Cargar();
+    }
+
+    private void CambiarMedida(Medida nueva) { medida = nueva; ArmarSerie(); }
+    private void CambiarGranularidad(Granularidad nueva) { granularidad = nueva; granularidadElegida = true; ArmarSerie(); }
+    private void ArmarSerie() => serie = datos is null ? [] : GraficosCalculo.Serie(datos.PorDia, datos.Desde, datos.Hasta, granularidad, medida.Valor);
+
+    // Por día solo hasta 92 días: más columnas dejan de leerse en un celular.
+    private static IEnumerable<Granularidad> Granularidades(GraficosResponse g)
+    {
+        if (g.Hasta.DayNumber - g.Desde.DayNumber < 92) yield return Granularidad.Dia;
+        yield return Granularidad.Semana;
+        yield return Granularidad.Mes;
+    }
+    private static string NombreGranularidad(Granularidad g) => g switch { Granularidad.Dia => "Día", Granularidad.Semana => "Semana", _ => "Mes" };
+
+    private string NotaSerie() => (granularidad switch
+    {
+        Granularidad.Dia => "Por día",
+        Granularidad.Semana => "Por semana, de lunes a domingo",
+        _ => "Por mes"
+    }) + ", en hora de Chile. " + (medida.Unidad switch
+    {
+        "kg" => "Peso neto del cilindro al instalarlo, por fecha de confirmación.",
+        "OT" => "Por fecha de creación, en todos sus estados.",
+        "incidencias" => "Por fecha de registro.",
+        _ => "Por fecha de valoración; solo valoraciones con conversión a CLP."
+    });
+
+    private static string Fecha(DateOnly dia) => dia.ToString("dd'/'MM'/'yyyy", Cultura);
+    private static string Entero(int n) => n.ToString("N0", Cultura);
+    private static string Kg(decimal n) => GraficosCalculo.Numero(n, 2) + " kg";
+    private static string Clp(decimal n) => "$" + GraficosCalculo.Numero(n, 0);
+    private static string Ubicacion(string valor) => valor switch { "Tecnico" => "Con el técnico", "FueraServicio" => "Fuera de servicio", _ => valor };
+}

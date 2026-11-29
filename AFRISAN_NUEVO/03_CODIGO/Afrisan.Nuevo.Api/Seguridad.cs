@@ -12,6 +12,13 @@ public static class Seguridad
     public const string PoliticaLogin = "login";
 
     /// <summary>
+    /// D-51: los tokens de 30 días que emitía la conexión con Power BI (D-32) llevan el claim
+    /// <c>alcance=powerbi</c> y ya no se aceptan. Un middleware los limitaba a leer las tablas de Power BI;
+    /// al retirar ese módulo, sin esta regla valdrían como una sesión completa hasta su vencimiento.
+    /// </summary>
+    public static bool EsTokenRetirado(ClaimsPrincipal? usuario) => usuario?.HasClaim("alcance", "powerbi") == true;
+
+    /// <summary>
     /// Fuera de Development se aplican 10 intentos por minuto. En Development queda
     /// desactivado, salvo que se configure <c>Seguridad:LoginPorMinuto</c>, para no
     /// interferir con las baterías locales que inician muchas sesiones seguidas.

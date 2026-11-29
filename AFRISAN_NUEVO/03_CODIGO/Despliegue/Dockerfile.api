@@ -4,7 +4,7 @@
 # entorno del hosting; nunca se copian a la imagen. Ver AFRISAN_NUEVO/03_CODIGO/DESPLIEGUE.md.
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS compilacion
 WORKDIR /src
-# La API incluye como recursos los SQL 07 a 10 y el proyecto de Power BI.
+# La API incluye como recursos los SQL 07 a 12.
 COPY AFRISAN_NUEVO/02_BASE_DATOS/ AFRISAN_NUEVO/02_BASE_DATOS/
 COPY AFRISAN_NUEVO/03_CODIGO/ AFRISAN_NUEVO/03_CODIGO/
 RUN dotnet publish AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Api/Afrisan.Nuevo.Api.csproj -c Release -o /app --nologo

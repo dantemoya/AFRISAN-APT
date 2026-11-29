@@ -760,4 +760,4 @@ Baja administrativa de un cilindro (Chatarra o Inactivo) con motivo. Inmutable.
 | `CostosOperaciones` | Líneas de costo con su OT y sucursal. | `Costos`, `OperacionTerreno`, `OrdenTrabajo` | reemplazada por `10` | Sin acceso |
 | `DisposicionesCertificadas` | Cilindros por lote de disposición y estado del certificado. | `CertificadosCilindros`, `CertificadosDisposicion` | `05` | Sin acceso |
 | `PedidoYEjecucion` | Gramos solicitados y autorizados por OT y refrigerante, frente al contenido despachado e instalado. | `Cilindros`, `Despacho`, `DetalleOT`, `OperacionTerreno`, `OrdenTrabajo`, `Pesaje` | `05` | Sin acceso |
-| `PesajeVigente` | Cada pesaje con el peso vigente: el original o la última rectificación aprobada (`security_invoker`). La API la usa para inventario, límites, costos y Power BI. | `Pesaje`, `RectificacionPesaje` | nueva en `08` | SELECT |
+| `PesajeVigente` | Cada pesaje con el peso vigente: el original o la última rectificación aprobada (`security_invoker`). La API la usa para inventario, límites, costos y gráficos. | `Pesaje`, `RectificacionPesaje` | nueva en `08` | SELECT |

@@ -1,0 +1,56 @@
+@* Barras horizontales agrupadas (D-51): por cada categoría, una barra por serie, todas en la misma escala. Las series
+   son etapas ordenadas (por ejemplo solicitado, autorizado, instalado), por eso usan una rampa de un solo tono, de
+   claro a oscuro. Cada fila nombra su serie y escribe su valor: el color nunca es la única forma de leerla. *@
+<section class="panel graf-panel" aria-labelledby="@id">
+    <h3 id="@id">@Titulo</h3>
+    @if (Nota is not null) { <p class="graf-nota">@Nota</p> }
+    @if (Filas.Length == 0 || Filas.All(f => f.Valores.All(v => v <= 0)))
+    {
+        <p class="muted graf-vacio">@Vacio</p>
+    }
+    else
+    {
+        var maximo = Filas.Max(f => f.Valores.Max());
+        <div class="graf-leyenda" aria-hidden="true">
+            @for (var i = 0; i < Series.Length; i++) { <span><i class="graf-muestra @Clase(i)"></i>@Series[i]</span> }
+        </div>
+        <ul class="graf-grupos">
+            @foreach (var f in Filas)
+            {
+                <li>
+                    <h4>@f.Nombre</h4>
+                    <ul aria-label="@f.Nombre">
+                        @for (var i = 0; i < Series.Length; i++)
+                        {
+                            var valor = i < f.Valores.Length ? f.Valores[i] : 0m;
+                            <li>
+                                <span class="graf-serie-nombre">@Series[i]</span>
+                                <svg class="graf-pista" width="100%" height="10" aria-hidden="true" focusable="false">
+                                    <svg width="@GraficosCalculo.Porcentaje(valor, maximo)" height="10"><rect class="@Clase(i)" width="100%" height="10" rx="4" /><rect class="@Clase(i)" width="4" height="10" /></svg>
+                                </svg>
+                                <strong>@(GraficosCalculo.Numero(valor, Decimales) + (Unidad.Length > 0 ? " " + Unidad : ""))</strong>
+                            </li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    /// <summary>Una categoría con un valor por serie, en el mismo orden de <see cref="Series"/>.</summary>
+    public sealed record Fila(string Nombre, decimal[] Valores);
+
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string? Nota { get; set; }
+    [Parameter, EditorRequired] public string[] Series { get; set; } = [];
+    [Parameter, EditorRequired] public Fila[] Filas { get; set; } = [];
+    [Parameter] public string Unidad { get; set; } = "";
+    [Parameter] public int Decimales { get; set; }
+    [Parameter] public string Vacio { get; set; } = "Sin registros para estos filtros.";
+
+    private readonly string id = "graf-" + Guid.NewGuid().ToString("N")[..8];
+    // Rampa ordinal validada (claro, medio, oscuro); ver app.css.
+    private static string Clase(int serie) => "etapa-" + Math.Min(serie, 2);
+}

@@ -72,21 +72,13 @@ asignan arbitrariamente a un refrigerante. La pantalla indica que se deben crear
 las definiciones nuevas por gas. Los registros anteriores de costos sin cambio
 conservan `TotalClp` nulo, en lugar de inventar una conversión.
 
-## Power BI gratuito
+## Gráficos
 
-El proyecto PBIP añade la página **05 · Valoración de refrigerante**, con total
-CLP, gramos valorados, operaciones valoradas y registros sin conversión. La
-tabla `Costos.csv` contiene moneda original y conversión histórica a CLP. No se
-suman importes originales de monedas distintas. El paquete operativo privado
-usa datos reales y exige Administrador/Jefatura.
-
-La plantilla de la demostración gratuita incluye **siete CSV de solo cabeceras**,
-seis páginas (desde el 15/11, con el consumo por sucursal de D-45), once tablas,
-catorce relaciones y veinte medidas. No contiene
-datos reales ni simulados. La carpeta de datos simulados sigue para después,
-como indicó el usuario. No se ha publicado un informe, guardado un PBIX ni
-revisado visualmente el proyecto en Power BI Desktop. No se necesita una cuenta
-adicional para este desarrollo local. Ver [condiciones del módulo gratuito](POWER_BI_GRATUITO.md).
+Desde el 28/11/2026 (D-51) la valoración se ve en el [módulo de gráficos](GRAFICOS.md),
+sección «Valoración de refrigerante»: costo CLP del período, kg valorados, operaciones
+valoradas, valoraciones sin conversión y costo CLP por refrigerante. Solo se suma el total CLP
+guardado en cada valoración; no se suman importes originales de monedas distintas. Reemplaza a
+la página «05 · Valoración de refrigerante» del proyecto Power BI, que se retiró.
 
 ## Instalación y pruebas
 

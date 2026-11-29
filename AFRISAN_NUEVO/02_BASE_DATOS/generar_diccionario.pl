@@ -62,7 +62,7 @@ my %descVista = (
   'CostosOperaciones' => 'Líneas de costo con su OT y sucursal.',
   'DisposicionesCertificadas' => 'Cilindros por lote de disposición y estado del certificado.',
   'PedidoYEjecucion' => 'Gramos solicitados y autorizados por OT y refrigerante, frente al contenido despachado e instalado.',
-  'PesajeVigente' => 'Cada pesaje con el peso vigente: el original o la última rectificación aprobada (`security_invoker`). La API la usa para inventario, límites, costos y Power BI.',
+  'PesajeVigente' => 'Cada pesaje con el peso vigente: el original o la última rectificación aprobada (`security_invoker`). La API la usa para inventario, límites, costos y gráficos.',
 );
 
 sub bal {   # devuelve el contenido entre el paréntesis en $pos y su par, y la posición final

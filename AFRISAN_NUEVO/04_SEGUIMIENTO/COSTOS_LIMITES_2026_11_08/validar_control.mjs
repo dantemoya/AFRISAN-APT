@@ -1,7 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {csv,unzip} from '../POWER_BI_2026_11_02/validar_powerbi.mjs';
 
 export async function validarControl(c){
  const {api,check,admin,bodega,autorizador,tecnico,jefatura,photo,db,root,start,stop,gas,sucursal,op,entorno,base}=c;
@@ -110,16 +109,13 @@ export async function validarControl(c){
  date_trunc('week',timestamp with time zone '2026-11-02 02:59:59+00' AT TIME ZONE 'America/Santiago')::date::text lunes,
  (timestamp with time zone '2026-11-01 02:59:59+00' AT TIME ZONE 'America/Santiago')::date::text octubre`)).rows[0];
  check(calendario.domingo==='2026-11-01'&&calendario.lunes==='2026-10-26'&&calendario.octubre==='2026-10-31','El calendario separa semanas y meses por fecha chilena, incluso cerca de medianoche UTC');
- // Exportación privada incluye costos; la plantilla gratuita sigue vacía.
- const response=await fetch(base+'power-bi/paquete',{headers:{Authorization:'Bearer '+admin}});
- check(response.ok,'Power BI exporta el paquete privado con las nuevas valoraciones');
- const paquete=Buffer.from(await response.arrayBuffer());await fs.writeFile(path.join(root,'.local/costos-powerbi-prueba.zip'),paquete);
- const filas=csv(unzip(paquete)['Costos.csv']);
- check(filas.length===4&&filas.some(x=>x.Moneda==='USD'&&Number(x.TotalClp)===180&&Number(x.FactorClp)===900),'CSV de Power BI conserva la moneda original y el equivalente histórico en CLP');
- const plantilla=await fetch(base+'power-bi/demo/plantilla',{headers:{Authorization:'Bearer '+admin}});
- const plantillaBytes=Buffer.from(await plantilla.arrayBuffer());await fs.writeFile(path.join(root,'.local/costos-plantilla-gratuita.zip'),plantillaBytes);
- const archivos=unzip(plantillaBytes);
- check(csv(archivos['Costos.csv']).length===0&&JSON.parse(archivos['Manifiesto.json']).datosReales===false,'Plantilla gratuita añade costos con cabeceras y sin cifras reales o simuladas');
+ // D-51 (28/11/2026): los gráficos propios reemplazan la exportación a Power BI. El costo suma el equivalente
+ // histórico en CLP de cada valoración y las cuenta igual que el listado de costos.
+ const costos=await api('costos',admin); // todas creadas hoy en esta prueba, dentro del período por defecto
+ const ind=(await api('graficos',admin)).indicadores;
+ const conClp=costos.filter(x=>x.totalClp!==null);
+ check(Math.abs(Number(ind.costoClp)-conClp.reduce((s,x)=>s+Number(x.totalClp),0))<1e-6&&ind.valoracionesSinConversion===costos.length-conClp.length,'Los gráficos suman en CLP las valoraciones con conversión, incluida la de USD');
+ check(ind.operacionesValoradas===new Set(costos.map(x=>x.operacionId)).size&&Math.abs(Number(ind.kgValorados)-costos.reduce((s,x)=>s+Number(x.gramos),0)/1000)<1e-6,'Los gráficos cuentan las operaciones y los kilos valorados');
  if(process.env.AFRISAN_TEST_CONTROL_UI==='1'){const {validarPantallasControl}=await import('./validar_pantallas.mjs');await validarPantallasControl({...c,gas2,precios,mes,hoy});}
  await stop();await db.exec('RESET ROLE');
  await db.exec(await fs.readFile(path.join(root,'AFRISAN_NUEVO/02_BASE_DATOS/10_Costos_Limites.sql'),'utf8'));

@@ -26,7 +26,7 @@ dotnet test AFRISAN.slnx
 2. Hacer commits pequeños, uno por tema, con el formato de
    [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/), que es el que
    ya usa el historial:
-   - `feat(powerbi): token de 30 días para conectar Power BI a la API`
+   - `feat(graficos): módulo de gráficos propio en reemplazo de Power BI`
    - `fix(api): Preparar-Persistencia no reaplica la contraseña de afrisan_api`
    - Tipos usados: `feat`, `fix`, `perf`, `docs`, `test`, `build`, `chore`.
 3. Abrir un pull request hacia `main`. La integración continua debe pasar antes de unir.

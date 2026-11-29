@@ -1,9 +1,9 @@
 # Especificación de la API de AFRISAN
 
 Descripción de las interfaces que ofrece `Afrisan.Nuevo.Api` (ASP.NET Core, .NET 8)
-en modo persistente. Versión del **11/11/2026**, obtenida de las rutas y políticas
+en modo persistente. Versión del **28/11/2026**, obtenida de las rutas y políticas
 de autorización del código (`Persistencia/PgEndpoints.cs`, `MantenedoresEndpoints.cs`,
-`CostosLimitesEndpoints.cs` y la carpeta `PowerBi/`).
+`CostosLimitesEndpoints.cs` y `Graficos/GraficosEndpoints.cs`).
 
 El esquema detallado de cada solicitud y respuesta está en Swagger, disponible solo en
 Development: `http://localhost:5181/swagger`. Los objetos de intercambio (DTO) se
@@ -47,7 +47,7 @@ usan grupos de roles definidos en el código:
 | Costos | Administrador, Jefatura |
 | Límites | Bodega, Autorizador, Jefatura |
 | Editar límites | Bodega, Jefatura |
-| Consulta Power BI | Administrador, Jefatura |
+| Gráficos | Administrador, Jefatura |
 
 "Autenticado" significa cualquier rol con sesión válida; la API filtra después lo que
 cada uno puede ver (por ejemplo, el Técnico solo recibe sus OT).
@@ -170,24 +170,15 @@ cambios de estado fuera de orden (ver la ERS, sección del modelo de estados).
 | GET | `/api/v1/limites/sucursales` | Límites | Sucursales para definir límites |
 | GET | `/api/v1/limites/refrigerantes` | Límites | Gases para definir límites |
 
-## 8. Power BI
+## 8. Gráficos
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| GET | `/api/v1/power-bi/configuracion` | Consulta Power BI | Configuración del informe privado (si existe) |
-| GET | `/api/v1/power-bi/resumen` | Consulta Power BI | Indicadores con filtros `desde`, `hasta`, `sucursalId`, `refrigeranteId` y `tecnicoId` |
-| GET | `/api/v1/power-bi/paquete` | Consulta Power BI | ZIP con siete CSV, Power Query, medidas DAX, tema y proyecto PBIP |
-| POST | `/api/v1/power-bi/token` | Consulta Power BI | Token de solo lectura que dura 30 días |
-| POST | `/api/v1/power-bi/proyecto-conectado` | Consulta Power BI | ZIP con el proyecto PBIP ya conectado a esta API y un token nuevo |
-| GET | `/api/v1/power-bi/tablas` | Público | Prueba de conexión: estado y nombres de las tablas, sin datos. Power BI la consulta antes de pedir credenciales |
-| GET | `/api/v1/power-bi/tablas/{nombre}` | Token de Power BI o Consulta Power BI | Tabla en JSON: `inventario`, `ordenes`, `detalle`, `operaciones`, `despachos`, `incidencias` o `costos` |
-| GET | `/api/v1/power-bi/demo/configuracion` | Consulta Power BI | Enlace público configurado para la demostración |
-| GET | `/api/v1/power-bi/demo/plantilla` | Administrador | Plantilla PBIP vacía para Power BI Desktop |
-| PUT | `/api/v1/power-bi/demo/configuracion` | Administrador | Guarda o quita el enlace público `app.powerbi.com/view?r=` |
+| GET | `/api/v1/graficos` | Gráficos | Indicadores y datos de los gráficos, con filtros opcionales `desde`, `hasta`, `sucursalId`, `refrigeranteId` y `tecnicoId`. Sin fechas, los últimos 30 días. Solo totales agregados; responde `no-store` |
 
-El token de Power BI solo permite `GET /api/v1/power-bi/tablas/…`; con él, cualquier
-otra ruta responde 403. Se revoca al cambiar la contraseña, el rol o el estado de la
-cuenta que lo generó.
+Desde el 28/11/2026 (D-51) reemplaza a las rutas `/api/v1/power-bi/*`, que ya no existen
+(responden 404). Un token de Power BI emitido antes (claim `alcance=powerbi`) se rechaza
+con 401 aunque siga vigente. Reglas de cada indicador en [GRAFICOS.md](GRAFICOS.md).
 
 ## 9. Comandos administrativos de la API
 
@@ -202,7 +193,7 @@ No abren el servidor web; terminan con código 0 si todo salió bien.
 | `--restablecer-administrador` | Restablece la contraseña de un administrador |
 | `--verificar-persistencia` | Comprueba la conexión del rol restringido y cuenta administradores (solo lectura) |
 | `--configurar-storage` / `--verificar-storage` | Activa y comprueba el bucket privado de fotos |
-| `--verificar-powerbi` | Ejecuta las consultas de Power BI en modo de solo lectura |
+| `--verificar-graficos` | Ejecuta las consultas de los gráficos en modo de solo lectura y muestra los totales |
 | `--actualizar-rectificaciones` | Aplica la migración 08 |
 | `--actualizar-mantenedores` | Aplica la migración 09 |
 | `--actualizar-costos-limites` | Aplica la migración 10 |

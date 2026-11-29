@@ -23,5 +23,5 @@ node_modules/
 # Resultados de dotnet test
 TestResults/
 
-# Proyecto Power BI descargado desde AFRISAN: incluye un token de acceso
+# Proyecto Power BI descargado antes del 28/11/2026 (D-51): incluye un token, que la API ya rechaza
 AFRISAN_PowerBI_Conectado*/

@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using Afrisan.Nuevo.Api;
+using Afrisan.Nuevo.Api.Graficos;
 using Afrisan.Nuevo.Api.Persistencia;
-using Afrisan.Nuevo.Api.PowerBi;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -73,7 +73,6 @@ if (args.Contains("--restablecer-administrador"))
     return;
 }
 var persistente = !string.Equals(builder.Configuration["Persistencia:Modo"], "Memoria", StringComparison.OrdinalIgnoreCase);
-builder.Services.AddSingleton<PowerBiDemo>();
 if (!persistente && !builder.Environment.IsDevelopment())
     throw new InvalidOperationException("El modo Memoria solo está disponible en Development.");
 
@@ -93,8 +92,7 @@ if (persistente)
     builder.Services.AddSingleton<PgLimites>();
     builder.Services.AddSingleton<PgTrabajo>();
     builder.Services.AddSingleton<PgRectificaciones>();
-    builder.Services.AddSingleton<PgPowerBi>();
-    builder.Services.AddSingleton(PowerBiOptions.Load(builder.Configuration));
+    builder.Services.AddSingleton<PgGraficos>();
     builder.Services.AddSingleton<FotosPrivadas>();
     builder.Services.AddSingleton(StorageOptions.Load(builder.Configuration,builder.Environment));
     builder.Services.AddHttpClient<SupabaseFotos>(client=>client.Timeout=TimeSpan.FromSeconds(30))
@@ -121,9 +119,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         ValidateLifetime = true, ClockSkew = TimeSpan.Zero,
         ValidateIssuerSigningKey = true, IssuerSigningKey = new SymmetricSecurityKey(firma)
     };
-    if(persistente) o.Events=new JwtBearerEvents
+    o.Events=new JwtBearerEvents
     {
         OnTokenValidated=async context=>{
+            if(Seguridad.EsTokenRetirado(context.Principal)) {context.Fail("El token de Power BI ya no es válido.");return;}
+            if(!persistente) return;
             if(!int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier),out var id)) {context.Fail("Sesión inválida.");return;}
             var user=await context.HttpContext.RequestServices.GetRequiredService<PgUsuarios>().User(id);
             if(user is null||!user.Activo||context.Principal?.FindFirstValue("version")!=user.Version.ToString()||context.Principal.FindFirstValue(ClaimTypes.Role)!=user.Rol)
@@ -152,7 +152,9 @@ var app = builder.Build();
 if(persistente)
 {
     await app.Services.GetRequiredService<PersistenciaOptions>().Inicializar(app.Services.GetRequiredService<PgDatabase>());
-    if(args.Contains("--verificar-powerbi"))
+    // Diagnóstico del módulo de gráficos (D-51): ejecuta sus consultas como el primer Administrador activo,
+    // sin iniciar HTTP ni modificar registros, y muestra solo conteos.
+    if(args.Contains("--verificar-graficos"))
     {
         try
         {
@@ -162,14 +164,12 @@ if(persistente)
                 await u.Exec("SET TRANSACTION READ ONLY");
                 actor=await u.One<int>("SELECT u.\"Id_Usuario\" AS \"Value\" FROM afrisan.\"Usuario\" u JOIN afrisan.\"Rol\" r USING(\"Id_Rol\") WHERE u.\"Activo\" AND r.\"Nombre_Rol\"='Administrador' ORDER BY u.\"Id_Usuario\" LIMIT 1");
             }
-            var datos=await app.Services.GetRequiredService<PgPowerBi>().Datos(actor);
+            var g=await app.Services.GetRequiredService<PgGraficos>().Consultar(actor,null,null,null,null,null);
             Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new {estado="CORRECTO",soloLectura=true,
-                datos.GeneradoUtc,cilindros=datos.Inventario.Length,ordenes=datos.Ordenes.Length,
-                detalles=datos.Detalle.Length,operaciones=datos.Operaciones.Length,
-                despachos=datos.Despachos.Length,incidencias=datos.Incidencias.Length,
-                informeConfigurado=app.Services.GetRequiredService<PowerBiOptions>().Publica().Configurado}));
+                g.GeneradoUtc,g.Desde,g.Hasta,g.Indicadores,diasConRegistros=g.PorDia.Length,
+                filasConsumo=g.ConsumoPorSucursal.Length,refrigerantes=g.KgPorRefrigerante.Length}));
         }
-        catch{Console.Error.WriteLine("No se pudieron verificar las consultas Power BI. Revisa conexión, permisos y administrador activo; no se modificaron registros.");Environment.ExitCode=1;}
+        catch{Console.Error.WriteLine("No se pudieron verificar las consultas de los gráficos. Revisa conexión, permisos y administrador activo; no se modificaron registros.");Environment.ExitCode=1;}
         return;
     }
     if(args.Contains("--configurar-storage"))
@@ -235,13 +235,9 @@ else
 app.UseCors();
 app.UseAuthentication();
 app.UseRateLimiter(); // después de autenticar: el límite global se parte por usuario, no solo por IP
-app.UseAlcancePowerBi();
 app.UseAuthorization();
-if(persistente) { app.MapPersistencia(); app.MapPowerBi(); }
+if(persistente) { app.MapPersistencia(); app.MapGraficos(); }
 else {app.MapInventario();app.MapTrabajo();}
-app.MapPowerBiDemo();
-app.MapConexionPowerBi(persistente, firma,
-    persistente ? PgUsuarios.Issuer : SesionesDemo.Issuer, persistente ? PgUsuarios.Audience : SesionesDemo.Audience);
 app.Logger.LogInformation(persistente?"AFRISAN: PostgreSQL, usuarios persistidos y evidencias privadas.":"AFRISAN: modo explícito de revisión en memoria.");
 app.Run();
 

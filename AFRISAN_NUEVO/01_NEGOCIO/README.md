@@ -28,9 +28,9 @@ El recorrido del Autorizador está en
 autorización y asignación, revisión y cierre, excesos y correcciones. Distingue
 los acuerdos, los detalles pendientes y el alcance del prototipo actual.
 
-También forma parte del alcance el [Módulo de gráficos con Power BI](11_MODULO_POWER_BI.md),
-recordado expresamente por Dante el 20/10/2026; sus indicadores y permisos están
-por definir y la integración aún no está implementada.
+También forma parte del alcance el [Módulo de gráficos](11_MODULO_GRAFICOS.md),
+recordado expresamente por Dante el 20/10/2026. Desde el 28/11/2026 son gráficos propios de
+la aplicación, en reemplazo de Power BI (D-51).
 
 | ID | Proceso | Estado |
 | --- | --- | --- |

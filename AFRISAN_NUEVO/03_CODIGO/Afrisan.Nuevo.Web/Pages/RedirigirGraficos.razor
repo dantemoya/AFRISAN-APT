@@ -1,0 +1,9 @@
+@page "/power-bi"
+@page "/power-bi/operativo"
+@page "/power-bi/demo"
+@inject NavigationManager Nav
+
+@* D-51: el módulo Power BI se reemplazó por el de gráficos. Las direcciones anteriores llevan a /graficos. *@
+@code {
+    protected override void OnInitialized() => Nav.NavigateTo("graficos", replace: true);
+}

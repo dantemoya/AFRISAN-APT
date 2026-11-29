@@ -17,7 +17,7 @@ código QR, desde que sale de Bodega hasta que vuelve:
 5. El Autorizador revisa la OT y la cierra.
 
 Además incluye correcciones de peso con aprobación, gestión de usuarios, mantenedores,
-bajas de cilindros, costos, límites por sucursal y gas, e indicadores en Power BI.
+bajas de cilindros, costos, límites por sucursal y gas, y un módulo de gráficos propio para gestión.
 
 **A quién va dirigido.** A AFRISAN (Accesorios Frigoríficos Santiago Ltda., Cerrillos), que
 mantiene equipos de refrigeración comercial e industrial en las sucursales de sus clientes.
@@ -39,7 +39,7 @@ altos. Lo que diferencia la solución y el valor que agrega se explican en la se
 | API | ASP.NET Core 8 (Minimal API), autenticación JWT, contraseñas con `PasswordHasher` (PBKDF2), QRCoder, Swagger solo en desarrollo |
 | Datos | PostgreSQL 16 en Supabase, Npgsql y EF Core, RLS en todas las tablas, rol restringido `afrisan_api` |
 | Archivos | Supabase Storage, bucket privado `afrisan-evidencias` |
-| Analítica | Power BI Desktop (proyecto PBIP, medidas DAX y Power Query) |
+| Gráficos | Componentes SVG propios en Blazor, sin bibliotecas ni servicios externos; la API agrega los datos en PostgreSQL (D-51) |
 | Pruebas | xUnit, `Microsoft.AspNetCore.Mvc.Testing`, coverlet; baterías de integración sobre PostgreSQL embebido (PGlite) y Chromium |
 | Integración y despliegue | GitHub Actions, Docker (`Dockerfile.api` y `Dockerfile.web` con nginx), GitHub Container Registry; destino Azure App Service y Static Web Apps (D-35) |
 | Gestión | Scrum, Trello y Git/GitHub |
@@ -76,7 +76,7 @@ En otra terminal:
 dotnet run --project AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Web
 ```
 
-**Pruebas:** `dotnet test AFRISAN.slnx` (495 pruebas xUnit).
+**Pruebas:** `dotnet test AFRISAN.slnx` (482 pruebas xUnit).
 
 ---
 
@@ -107,7 +107,7 @@ Metodología mixta, justificada en la sección 4 del informe final:
 | Product backlog y sprint backlog | `Fase 1/Documentación del proyecto/01_…` y `02_…`; plan y backlog de Fase 2 en `Evidencias de documentación/01_…` |
 | Línea base del calendario (semanas oficiales, sprints e hitos) | [`16_Linea_Base_de_Planificacion_Afrisan_DM.md`](<Fase 2/Evidencias Proyecto/Evidencias de documentación/16_Linea_Base_de_Planificacion_Afrisan_DM.md>) |
 | Tablero por sprints | [`TRELLO_2026_11_19/Tablero_AFRISAN.md`](AFRISAN_NUEVO/04_SEGUIMIENTO/TRELLO_2026_11_19/Tablero_AFRISAN.md), copia del Trello al 19/11 |
-| Registro de decisiones y cambios (D-01 a D-38) | [`DECISIONES_Y_PENDIENTES.md`](AFRISAN_NUEVO/04_SEGUIMIENTO/DECISIONES_Y_PENDIENTES.md) |
+| Registro de decisiones y cambios (D-01 a D-51) | [`DECISIONES_Y_PENDIENTES.md`](AFRISAN_NUEVO/04_SEGUIMIENTO/DECISIONES_Y_PENDIENTES.md) |
 | Retrospectivas de la Fase 1 | `Fase 1/Documentación del proyecto/09_Revision_de_Retrospectivas_Afrisan_DM.docx` |
 
 ---
@@ -139,12 +139,10 @@ flowchart LR
         PG[("PostgreSQL 16<br/>esquema afrisan · RLS")]
         ST[("Storage privado<br/>afrisan-evidencias")]
     end
-    PBI["Power BI Desktop"]
     WEB -- "descarga la aplicación" --> SWA
     WEB -- "HTTPS + JWT" --> API
     API -- "TLS VerifyFull · rol afrisan_api" --> PG
     API -- "HTTPS · clave solo en la API" --> ST
-    PBI -- "HTTPS · token de solo lectura" --> API
 ```
 
 | Documento | Ubicación |
@@ -192,18 +190,19 @@ vida. También están el [manual de usuario](AFRISAN_NUEVO/03_CODIGO/MANUAL_USUA
    [recorrido completo del 14/11](AFRISAN_NUEVO/04_SEGUIMIENTO/CORRECCIONES_2026_11_14/README.md)).
 3. **Módulos del 08/11/2026:** gestión de usuarios, correcciones de peso con aprobación,
    mantenedores, bajas de cilindros, costos en CLP, EUR, USD y UF, límites por sucursal y
-   gas, y Power BI. Sus reglas las definió el responsable del proyecto y falta validarlas
+   gas, e indicadores de gestión. Sus reglas las definió el responsable del proyecto y falta validarlas
    con AFRISAN.
 4. **Seguridad:** fuera de desarrollo, la API exige HTTPS y HSTS, no publica Swagger y
    limita los intentos de inicio de sesión. `dotnet list package --vulnerable` no reporta
    hallazgos.
-5. **Power BI:** lee las tablas desde la API con un token de solo lectura de 30 días, y la
-   web descarga el proyecto ya conectado ([POWER_BI.md](AFRISAN_NUEVO/03_CODIGO/POWER_BI.md)).
+5. **Gráficos (D-51, 28/11/2026):** el módulo Power BI se reemplazó por gráficos propios en
+   `/graficos`, para Administrador y Jefatura: la API agrega los datos en PostgreSQL y la web
+   los dibuja en SVG, sin servicios externos ([GRAFICOS.md](AFRISAN_NUEVO/03_CODIGO/GRAFICOS.md)).
 6. **Pendiente:**
    - revisar en el despliegue de Azure el caso que depende de él (CDP-39, Android; CDP-64 pasó 46 de 46 el 17/11, pero queda fallido hasta resolver DEF-11) y llevar las fotos a Supabase Storage (DEF-11) ([guía](AFRISAN_NUEVO/03_CODIGO/DESPLIEGUE.md));
    - pruebas en Android (G05) y aceptación con usuarios (G09); la contraparte de AFRISAN no
      está disponible desde el 11/11 (D-36);
-   - actualizar el informe en Power BI Desktop (CDP-57) y publicarlo;
+   - probar el módulo de gráficos con los datos de Supabase y publicarlo en Azure;
    - Defontana y certificados, diferidos.
 
 ---
@@ -212,13 +211,13 @@ vida. También están el [manual de usuario](AFRISAN_NUEVO/03_CODIGO/MANUAL_USUA
 
 | Tipo | Cómo ejecutar | Resultado |
 | --- | --- | --- |
-| Unitarias e integración HTTP (xUnit) | `dotnet test AFRISAN.slnx` | 495 pruebas aprobadas al 18/11/2026; 32 % de cobertura de líneas (medida el 12/11) |
+| Unitarias e integración HTTP (xUnit) | `dotnet test AFRISAN.slnx` | 482 pruebas aprobadas al 28/11/2026; 32 % de cobertura de líneas (medida el 12/11) |
 | Integración sobre PostgreSQL embebido y navegador | `AFRISAN_NUEVO/04_SEGUIMIENTO/MODULOS_2026_11_08/Validar-Modulos.ps1` (requiere Node.js) | Resultados JSON fechados en `AFRISAN_NUEVO/04_SEGUIMIENTO/` |
 | Correcciones del recorrido del 14/11 (migración `11`) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/CORRECCIONES_2026_11_14/validar_correcciones.mjs` | 40 comprobaciones correctas el 15/11/2026 |
 | Recorrido completo contra Supabase (CDP-67) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/CORRECCIONES_2026_11_14/recorrido_supabase.mjs` (API local contra Supabase) | 33 comprobaciones correctas el 15/11/2026 |
-| Power BI contra Supabase (CDP-54 a CDP-57) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/POWER_BI_2026_11_15/validar_powerbi_supabase.mjs` (API local contra Supabase) | 62 comprobaciones correctas el 15/11/2026, incluido el consumo por sucursal |
+| Módulo de gráficos sobre PostgreSQL embebido (D-51) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/GRAFICOS_2026_11_28/validar_graficos.mjs` | 55 comprobaciones correctas el 28/11/2026. Los guiones de Power BI del 15/11 quedan como historial: el módulo se retiró |
 | Integración continua | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Compila y ejecuta xUnit en cada push a `main` |
-| Plan de pruebas | `Evidencias de documentación/06_…` y `07_…` | 72 casos (CDP-01 a CDP-72) al 18/11/2026: 65 aprobados, 5 pendientes, 1 fallido (CDP-64, por DEF-11) y 1 bloqueado (CDP-58); recorrido completo del 14/11, repetido en Supabase el 15/11, y 16 defectos registrados (12 corregidos y verificados) |
+| Plan de pruebas | `Evidencias de documentación/06_…` y `07_…` | 72 casos (CDP-01 a CDP-72) al 18/11/2026: 65 aprobados, 5 pendientes, 1 fallido (CDP-64, por DEF-11) y 1 bloqueado (CDP-58; desde el 28/11, CDP-57 y CDP-58 de Power BI quedan sin efecto por D-51); recorrido completo del 14/11, repetido en Supabase el 15/11, y 16 defectos registrados (12 corregidos y verificados) |
 
 La capa PostgreSQL se prueba con las baterías de integración y no entra en la cobertura de
 xUnit. Por eso la cobertura todavía no llega a la meta del 80 % del acta.

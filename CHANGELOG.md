@@ -8,6 +8,8 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 ## Sin publicar
 
 ### Agregado
+- Pruebas del módulo de gráficos (28/11, D-51): 482 pruebas xUnit y `GRAFICOS_2026_11_28/validar_graficos.mjs` (API real
+  con PostgreSQL embebido, 55 comprobaciones). `--verificar-graficos` reemplaza a `--verificar-powerbi`.
 - CDP-19 (18/11): lectura del QR con la cámara del celular sobre la web publicada. Queda aprobado con observación: abrió la
   ficha correcta con los tres formatos de código, pero en unos 5 s la primera vez y menos de 3 s después (la meta es 2 s). El
   tiempo queda como DEF-16, con plan de mitigación (`AFRISAN_NUEVO/04_SEGUIMIENTO/PRUEBAS_2026_11_18`). Plan de pruebas: 65 de 72.
@@ -68,6 +70,11 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 - Archivo `LICENSE`: el código es propiedad del autor, todos los derechos reservados.
 
 ### Cambiado
+- Módulo de gráficos propio en reemplazo de Power BI (28/11, D-51): `/graficos` para Administrador y Jefatura, con
+  indicadores, actividad por día, semana o mes, inventario, OT, kg solicitados, autorizados e instalados por
+  refrigerante, consumo por sucursal (D-45) y valoración del refrigerante. La API agrega los datos en PostgreSQL
+  (`GET /api/v1/graficos`) y la web los dibuja con componentes SVG propios, sin bibliotecas ni servicios externos y sin
+  estilos en línea. Las direcciones `/power-bi*` llevan a `/graficos`. Guía en `AFRISAN_NUEVO/03_CODIGO/GRAFICOS.md`.
 - La web tiene dirección propia, **https://afrisan.azurewebsites.net** (18/11, D-50). Es un App Service en
   el mismo plan B1 de la API, sin costo extra, servido por el proyecto nuevo `Afrisan.Nuevo.WebHost`, que
   aplica las cabeceras de `staticwebapp.config.json`. Se publica con `Despliegue/Publicar-Web-AppService.ps1`.
@@ -132,6 +139,15 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
   revisión», «1 fotos», «los kilos» en campos de gramos y avisos de módulos que ya existen.
 - La dirección `…/api/v1/power-bi/tablas/` ya no responde 404. Con ese error, Power BI
   Desktop detenía la conexión al probar el origen, antes de pedir las credenciales.
+
+### Eliminado
+- Módulo Power BI (28/11, D-51): rutas `/api/v1/power-bi/*` (resumen, paquete ZIP, token de 30 días, tablas, proyecto
+  conectado y demostración), proyecto PBIP, datos simulados y su generador, `Configurar-PowerBI.ps1` y la configuración
+  `PowerBi__*` y `PowerBiDemo__*`. La CSP de la web ya no permite marcos de `app.powerbi.com`.
+
+### Seguridad
+- Un token de Power BI emitido antes del 28/11 (claim `alcance=powerbi`) se rechaza con 401 aunque siga vigente: sin el
+  middleware que lo limitaba a leer tablas, habría valido como una sesión completa por hasta 30 días.
 
 ## 2026-11-10
 

@@ -1,0 +1,228 @@
+{
+  "fecha_utc": "2026-11-28T03:31:30.495Z",
+  "tipo": "API .NET 8 + PostgreSQL embebido (05, 07 a 12): módulo de gráficos D-51",
+  "comprobaciones": [
+    {
+      "resultado": "OK",
+      "comprobacion": "Los scripts 05 y 07 a 12 se aplican en orden sobre una base vacía (no hay migración nueva para los gráficos)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Hay un cilindro sin pesaje para el indicador «sin pesaje»"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "La operación de OT-00001 queda registrada"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "La OT 1 se cierra"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "La operación de OT-00002 queda registrada"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "La OT 3 queda anulada"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Se registran dos precios, un valor de cambio y dos valoraciones"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Administrador GET /graficos responde 200"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "La respuesta de los gráficos no se guarda en caché"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Jefatura GET /graficos responde 200"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "La respuesta de los gráficos no se guarda en caché"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Bodega GET /graficos responde 403"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Autorizador GET /graficos responde 403"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Tecnico GET /graficos responde 403"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Sin sesión, GET /graficos responde 401"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Sin fechas, el período son los últimos 30 días hasta hoy en Chile"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Cilindros al corte: 4, con 1 sin pesaje"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "OT del período: 1 abierta, 1 cerrada y 1 anulada (la anulada no cuenta como abierta, D-44)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Kg instalados en el período: 4,95 + 2,95 = 7,9 (recibido 7.9)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Retirados pendientes de recepción: 1 (el reemplazo de la OT 2)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Incidencias del período: 1 registrada y abierta"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Costo CLP: 4.950 g × 10 + 2.950 g × 0,02 × 950 = 105.550 (recibido 105550)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Valoración: 7,9 kg en 2 operaciones, todas con conversión a CLP"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Cilindros por estado coincide con el listado de cilindros"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Cilindros por ubicación coincide con el listado de cilindros"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Cilindros por refrigerante: 2 de GAS-A y 2 de GAS-B"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "OT por estado coincide con el listado de OT"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "OT por sucursal: Norte 2 y Sur 1, de mayor a menor"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "OT por técnico: 3 del técnico de prueba"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Kg por refrigerante: solicitados y autorizados sin la OT anulada, e instalados"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Costo CLP por refrigerante, de mayor a menor"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "La serie diaria trae solo el día con registros"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "El día de hoy suma 7,9 kg, 3 OT creadas, 1 incidencia y 105.550 CLP"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Consumo por sucursal del mes (D-45): instalado y solicitado por empresa, sin la OT anulada"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "El consumo también viene por semana"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Opciones de filtro: 2 sucursales, 2 gases y 1 técnico"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Filtro Sucursal Sur: 1 OT abierta, 2,95 kg, 56.050 CLP y 1 incidencia"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Filtro GAS-A: OT 1 cerrada y OT 3 anulada, 4,95 kg y 49.500 CLP, sin incidencias"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Filtro GAS-A: el inventario muestra solo sus 2 cilindros"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Filtro por el único técnico: los mismos indicadores de OT, kilos, incidencias y costos"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Con el filtro de técnico, el inventario cuenta solo los cilindros bajo su custodia (1)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Un período sin actividad da ceros, pero el inventario al corte sigue en 4"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "GET graficos?desde=2026-11-28&hasta=2026-11-27: HTTP 400"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "GET graficos?sucursalId=0: HTTP 400"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Administrador ve los mismos datos"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "GET /power-bi/tablas ya no existe (404)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "GET /power-bi/tablas/inventario ya no existe (404)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "POST /power-bi/token ya no existe (404)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "POST /power-bi/proyecto-conectado ya no existe (404)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "GET /power-bi/resumen ya no existe (404)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "GET /power-bi/paquete ya no existe (404)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "GET /power-bi/demo/configuracion ya no existe (404)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Un token de Power BI vigente y bien firmado se rechaza (401)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "Control: el mismo token sin el alcance de Power BI entra (200)"
+    },
+    {
+      "resultado": "OK",
+      "comprobacion": "--verificar-graficos consulta como Administrador y responde CORRECTO con 7,9 kg"
+    }
+  ],
+  "estado": "CORRECTO",
+  "cantidad_comprobaciones": 55
+}

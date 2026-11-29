@@ -3,7 +3,7 @@ param([switch]$OmitirDependencias)
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $deps = Join-Path $root '.local\validacion_sql_contexto'
-$flags = @('AFRISAN_TEST_USUARIOS','AFRISAN_TEST_POWERBI','AFRISAN_TEST_RECTIFICACIONES','AFRISAN_TEST_LOCAL','AFRISAN_TEST_STORAGE','AFRISAN_TEST_MANTENEDORES','AFRISAN_TEST_CONTROL')
+$flags = @('AFRISAN_TEST_USUARIOS','AFRISAN_TEST_RECTIFICACIONES','AFRISAN_TEST_LOCAL','AFRISAN_TEST_STORAGE','AFRISAN_TEST_MANTENEDORES','AFRISAN_TEST_CONTROL')
 $uiPrevia = [Environment]::GetEnvironmentVariable('AFRISAN_TEST_MANTENEDORES_UI','Process')
 $controlUiPrevia = [Environment]::GetEnvironmentVariable('AFRISAN_TEST_CONTROL_UI','Process')
 $previos = @{}
@@ -23,14 +23,10 @@ try {
         & node (Join-Path $deps 'node_modules\playwright\cli.js') install chromium
         if ($LASTEXITCODE -ne 0) { throw 'Falló la preparación de Chromium.' }
     }
-    & node AFRISAN_NUEVO/03_CODIGO/PowerBI/generar_informe.mjs
-    if ($LASTEXITCODE -ne 0) { throw 'Falló la generación del proyecto Power BI.' }
     & dotnet build AFRISAN.slnx --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación.' }
     & dotnet publish AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Web -c Release -o .local/web-offline --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Falló la publicación local de la Web.' }
-    & dotnet publish AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Web -c Release -o .local/powerbi-demo-web --nologo
-    if ($LASTEXITCODE -ne 0) { throw 'Falló la publicación de la prueba Power BI gratuito.' }
     & dotnet publish AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Web -c Release -o .local/web-mantenedores --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Falló la publicación del ensayo de mantenedores y bajas.' }
     & dotnet publish AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Web -c Release -o .local/web-control --nologo
@@ -46,12 +42,10 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Falló la suite $flag." }
         [Environment]::SetEnvironmentVariable($flag,$null,'Process')
     }
-    & node AFRISAN_NUEVO/04_SEGUIMIENTO/MODULOS_2026_11_08/validar_pbip.mjs
-    if ($LASTEXITCODE -ne 0) { throw 'Falló la validación de esquemas PBIP/PBIR.' }
-    & node AFRISAN_NUEVO/04_SEGUIMIENTO/MODULOS_2026_11_08/validar_powerbi_gratuito.mjs
-    if ($LASTEXITCODE -ne 0) { throw 'Falló la integración del módulo Power BI gratuito.' }
-    & dotnet run --project (Join-Path $PSScriptRoot 'Modelo.Pruebas\Validar.csproj') -- (Join-Path $root 'AFRISAN_NUEVO\03_CODIGO\PowerBI\AFRISAN.SemanticModel\model.bim') (Join-Path $PSScriptRoot 'resultados_modelo.json')
-    if ($LASTEXITCODE -ne 0) { throw 'Falló la lectura TMSL por Microsoft Analysis Services.' }
+    # D-51 (28/11/2026): el módulo Power BI se retiró; sus validaciones (PBIP, Power BI gratuito y modelo TMSL)
+    # quedan como historial en esta carpeta. El módulo de gráficos que lo reemplaza se valida aquí.
+    & node AFRISAN_NUEVO/04_SEGUIMIENTO/GRAFICOS_2026_11_28/validar_graficos.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'Falló la validación del módulo de gráficos.' }
     Write-Output 'Validación completa. No se usaron datos ni credenciales de Supabase.'
 }
 finally {
