@@ -11,7 +11,7 @@ Ruta `/mantenedores`, con enlaces desde el menú, Administración y Refrigerante
 
 | Catálogo | Puede gestionar | Edición |
 | --- | --- | --- |
-| Cliente | Administrador | RUT y nombre; activar/desactivar |
+| Cliente | Administrador | RUT (con dígito verificador; se guarda sin puntos, DEF-08) y nombre; activar/desactivar |
 | Sucursales | Administrador | Nombre y dirección; activar/desactivar. Conserva su cliente |
 | Refrigerantes | Administrador, Bodega y Jefatura | Código y nombre; activar/desactivar. Conserva su identificador |
 

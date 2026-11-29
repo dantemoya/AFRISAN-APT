@@ -76,7 +76,7 @@ En otra terminal:
 dotnet run --project AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Web
 ```
 
-**Pruebas:** `dotnet test AFRISAN.slnx` (482 pruebas xUnit).
+**Pruebas:** `dotnet test AFRISAN.slnx` (503 pruebas xUnit).
 
 ---
 
@@ -202,7 +202,8 @@ vida. También están el [manual de usuario](AFRISAN_NUEVO/03_CODIGO/MANUAL_USUA
    - revisar en el despliegue de Azure el caso que depende de él (CDP-39, Android; CDP-64 pasó 46 de 46 el 17/11, pero queda fallido hasta resolver DEF-11) y llevar las fotos a Supabase Storage (DEF-11) ([guía](AFRISAN_NUEVO/03_CODIGO/DESPLIEGUE.md));
    - pruebas en Android (G05) y aceptación con usuarios (G09); la contraparte de AFRISAN no
      está disponible desde el 11/11 (D-36);
-   - probar el módulo de gráficos con los datos de Supabase y publicarlo en Azure;
+   - publicar en Azure la API y la web con lo corregido desde el 18/11 (D-51, DEF-07, DEF-08, DEF-15, DEF-16 y DEF-17),
+     probar los gráficos con los datos de Supabase y medir la lectura del QR en el celular (DEF-16, CDP-19);
    - Defontana y certificados, diferidos.
 
 ---
@@ -211,13 +212,14 @@ vida. También están el [manual de usuario](AFRISAN_NUEVO/03_CODIGO/MANUAL_USUA
 
 | Tipo | Cómo ejecutar | Resultado |
 | --- | --- | --- |
-| Unitarias e integración HTTP (xUnit) | `dotnet test AFRISAN.slnx` | 482 pruebas aprobadas al 28/11/2026; 32 % de cobertura de líneas (medida el 12/11) |
-| Integración sobre PostgreSQL embebido y navegador | `AFRISAN_NUEVO/04_SEGUIMIENTO/MODULOS_2026_11_08/Validar-Modulos.ps1` (requiere Node.js) | Resultados JSON fechados en `AFRISAN_NUEVO/04_SEGUIMIENTO/` |
+| Unitarias e integración HTTP (xUnit) | `dotnet test AFRISAN.slnx` | 503 pruebas aprobadas al 29/11/2026; 32 % de cobertura de líneas (medida el 12/11) |
+| Integración sobre PostgreSQL embebido y navegador | `AFRISAN_NUEVO/04_SEGUIMIENTO/MODULOS_2026_11_08/Validar-Modulos.ps1` (requiere Node.js) | Resultados JSON fechados en `AFRISAN_NUEVO/04_SEGUIMIENTO/`. Última ejecución completa: 29/11/2026, con los defectos corregidos ([`DEFECTOS_2026_11_29`](AFRISAN_NUEVO/04_SEGUIMIENTO/DEFECTOS_2026_11_29/README.md)); la reparación de las baterías está en [`BATERIAS_2026_11_28`](AFRISAN_NUEVO/04_SEGUIMIENTO/BATERIAS_2026_11_28/README.md) |
 | Correcciones del recorrido del 14/11 (migración `11`) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/CORRECCIONES_2026_11_14/validar_correcciones.mjs` | 40 comprobaciones correctas el 15/11/2026 |
 | Recorrido completo contra Supabase (CDP-67) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/CORRECCIONES_2026_11_14/recorrido_supabase.mjs` (API local contra Supabase) | 33 comprobaciones correctas el 15/11/2026 |
 | Módulo de gráficos sobre PostgreSQL embebido (D-51) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/GRAFICOS_2026_11_28/validar_graficos.mjs` | 55 comprobaciones correctas el 28/11/2026. Los guiones de Power BI del 15/11 quedan como historial: el módulo se retiró |
+| QR en terreno y ficha del cilindro (DEF-07 y DEF-16) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/DEFECTOS_2026_11_29/validar_qr.mjs` (web publicada y navegador, lector QR simulado) | 14 comprobaciones correctas el 29/11/2026 |
 | Integración continua | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Compila y ejecuta xUnit en cada push a `main` |
-| Plan de pruebas | `Evidencias de documentación/06_…` y `07_…` | 72 casos (CDP-01 a CDP-72) al 18/11/2026: 65 aprobados, 5 pendientes, 1 fallido (CDP-64, por DEF-11) y 1 bloqueado (CDP-58; desde el 28/11, CDP-57 y CDP-58 de Power BI quedan sin efecto por D-51); recorrido completo del 14/11, repetido en Supabase el 15/11, y 16 defectos registrados (12 corregidos y verificados) |
+| Plan de pruebas | `Evidencias de documentación/06_…` y `07_…` | 72 casos (CDP-01 a CDP-72) al 18/11/2026: 65 aprobados, 5 pendientes, 1 fallido (CDP-64, por DEF-11) y 1 bloqueado (CDP-58; desde el 28/11, CDP-57 y CDP-58 de Power BI quedan sin efecto por D-51); recorrido completo del 14/11, repetido en Supabase el 15/11. 17 defectos registrados: 15 corregidos (DEF-07, DEF-08 y DEF-17 el 29/11, todavía sin publicar en Azure, igual que DEF-15), DEF-16 corregido en el código y pendiente de medir en el celular, y DEF-11 abierto |
 
 La capa PostgreSQL se prueba con las baterías de integración y no entra en la cobertura de
 xUnit. Por eso la cobertura todavía no llega a la meta del 80 % del acta.

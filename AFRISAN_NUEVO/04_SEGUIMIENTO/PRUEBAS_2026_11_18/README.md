@@ -36,3 +36,7 @@ caso:
 La diferencia de tiempo queda registrada como **DEF-16** (baja). Su corrección y la nueva medición
 con 10 etiquetas están en el [plan de mitigación](Plan_mitigacion_lectura_QR.md). RNF-02 queda
 parcial hasta cumplirla.
+
+**Actualización 29/11/2026:** las acciones Q1 a Q6 del plan están hechas en el código y probadas en el
+navegador ([`DEFECTOS_2026_11_29`](../DEFECTOS_2026_11_29/README.md)). Falta Q7: repetir CDP-19 en el
+celular con la web publicada.

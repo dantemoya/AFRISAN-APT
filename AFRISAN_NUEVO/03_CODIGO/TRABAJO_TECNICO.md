@@ -1,5 +1,9 @@
 # Entrega de trabajo técnico · 20 de octubre de 2026
 
+Actualización del **29/11/2026** (DEF-07, D-52): en el cambio en terreno, el retiro de Bodega y la
+recepción, **Escanear QR del cilindro** elige en la lista el envase leído. El QR no es obligatorio: la
+lista sigue disponible ([evidencia](../04_SEGUIMIENTO/DEFECTOS_2026_11_29/README.md)).
+
 Actualización del **08/11/2026**: [sesión offline, sincronización y rectificación
 de pesajes](../04_SEGUIMIENTO/MODULOS_2026_11_08/README.md). Se probaron en navegador
 la reapertura sin red y los reintentos con respuestas perdidas; las fotos ya

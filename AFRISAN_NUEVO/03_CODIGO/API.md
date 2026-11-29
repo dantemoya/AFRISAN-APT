@@ -71,7 +71,7 @@ cada uno puede ver (por ejemplo, el Técnico solo recibe sus OT).
 | PUT | `/api/v1/usuarios/{id}/clave` | Administrador | Restablece la contraseña y quita el bloqueo |
 | GET | `/api/v1/tecnicos` | Administrador, Autorizador | Técnicos activos para asignar OT |
 | GET | `/api/v1/clientes` | Lectura | Clientes activos |
-| POST | `/api/v1/clientes` | Administrador | Crea un cliente |
+| POST | `/api/v1/clientes` | Administrador | Crea un cliente. El RUT se valida con su dígito verificador y se guarda sin puntos (`76123456-0`); uno inválido responde 400 (DEF-08) |
 | GET | `/api/v1/sucursales` | Lectura | Sucursales activas de clientes activos |
 | POST | `/api/v1/sucursales` | Administrador | Crea una sucursal |
 
@@ -139,7 +139,7 @@ cambios de estado fuera de orden (ver la ERS, sección del modelo de estados).
 | --- | --- | --- | --- |
 | GET | `/api/v1/mantenedores/clientes` | Administrador | Clientes, incluidos los inactivos |
 | GET | `/api/v1/mantenedores/sucursales` | Administrador | Sucursales y estado de su cliente |
-| PUT | `/api/v1/clientes/{id}` | Administrador | Edita RUT y nombre (requiere `version`) |
+| PUT | `/api/v1/clientes/{id}` | Administrador | Edita RUT y nombre (requiere `version`); el RUT se valida y se normaliza igual que al crearlo |
 | PUT | `/api/v1/clientes/{id}/estado` | Administrador | Activa o desactiva; se rechaza con OT abiertas o cilindros instalados |
 | PUT | `/api/v1/sucursales/{id}` | Administrador | Edita nombre y dirección |
 | PUT | `/api/v1/sucursales/{id}/estado` | Administrador | Activa o desactiva con las mismas restricciones |

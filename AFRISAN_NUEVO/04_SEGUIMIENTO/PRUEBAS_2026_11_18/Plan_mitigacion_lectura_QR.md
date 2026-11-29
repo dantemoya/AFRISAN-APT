@@ -1,5 +1,12 @@
 # Plan de mitigación: lectura del QR sobre 2 segundos (DEF-16)
 
+> **Estado al 29/11/2026:** Q1 a Q6 hechas en el código y probadas en el navegador con la API real y un
+> lector QR simulado ([`DEFECTOS_2026_11_29`](../DEFECTOS_2026_11_29/README.md)). La ficha usa el cilindro
+> ya leído (Q2), pide en paralelo historial, pesajes y QR (Q3), el lector analiza un cuadro cada 150 ms sin
+> invertir colores salvo uno de cada cuatro (Q4), «Identificar» abre la conexión al entrar (Q5) y la ficha
+> muestra «Ficha abierta en X s desde la lectura del QR» (Q1, para medir en el celular). Falta Q7: publicar
+> la web y repetir CDP-19 con 10 etiquetas.
+
 Observación de CDP-19, ejecutado el 18/11/2026 ([resultado](README.md#cdp-19-lectura-del-qr-con-la-cámara)).
 El caso quedó aprobado con observación. Este plan baja el tiempo bajo la meta de RNF-02 sin cambiar
 lo que hace la pantalla.

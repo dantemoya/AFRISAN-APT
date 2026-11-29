@@ -44,6 +44,11 @@ Propuesta: abrir la OT correcta, confirmar sucursal y leer los códigos de los
 cilindros que serán retirados y los que se instalarán. Permitir búsqueda manual
 de respaldo cuando el QR sea ilegible, según lo documentado en el acta.
 
+Decisión del 29/11/2026 (D-52, al corregir DEF-07): escanear el QR no es obligatorio, pero debe
+facilitar la búsqueda. La pantalla permite elegir el cilindro de la lista de la OT o con
+**Escanear QR del cilindro**, que lo elige en esa lista por su código, la dirección de su ficha o su
+número de serie. Lo mismo vale para el retiro de Bodega y para la recepción.
+
 Si el envase no coincide o no está registrado, informar y resolver la incidencia;
 no inventar un código ni asumir que el técnico puede crear inventario maestro.
 Falta definir ubicación exacta/equipo/punto de instalación y su obligatoriedad.

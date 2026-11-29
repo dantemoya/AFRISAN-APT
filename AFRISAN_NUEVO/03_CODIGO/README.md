@@ -27,7 +27,7 @@ aplicaron en Supabase el 09/11/2026
 | Precios, costos y límites por gas | `/costos`, `/limites` | `10` | [`COSTOS_Y_LIMITES.md`](COSTOS_Y_LIMITES.md) (137) |
 | Gráficos propios en reemplazo de Power BI (28/11, D-51) | `/graficos` | — | [`GRAFICOS.md`](GRAFICOS.md) · [`GRAFICOS_2026_11_28`](../04_SEGUIMIENTO/GRAFICOS_2026_11_28/README.md) (55) |
 | Seguridad de producción | API | — | [`DESPLIEGUE.md`](DESPLIEGUE.md) · decisión D-29 |
-| Pruebas xUnit e integración continua | `Afrisan.Nuevo.Pruebas` | — | `dotnet test` (482 pruebas al 28/11) · `.github/workflows/ci.yml` |
+| Pruebas xUnit e integración continua | `Afrisan.Nuevo.Pruebas` | — | `dotnet test` (503 pruebas al 29/11) · `.github/workflows/ci.yml` |
 
 Módulos anteriores (corte del 02/11):
 
@@ -94,7 +94,7 @@ dotnet run --project Afrisan.Nuevo.Api --launch-profile http -- --verificar-graf
 ## 5. Pruebas
 
 ```powershell
-dotnet test AFRISAN.slnx          # desde la raíz: 482 pruebas xUnit
+dotnet test AFRISAN.slnx          # desde la raíz: 503 pruebas xUnit
 ```
 
 `Afrisan.Nuevo.Pruebas` cubre el almacén en memoria (flujo completo de la OT),

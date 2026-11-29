@@ -115,7 +115,7 @@ La versión anterior está en el historial de Git (commit `79f93f0`) y sus evide
 
 ## Validación
 
-- `dotnet test AFRISAN.slnx`: 482 pruebas, entre ellas las de las series, el eje, el rechazo de
+- `dotnet test AFRISAN.slnx`: 503 pruebas al 29/11/2026 (482 al 28/11), entre ellas las de las series, el eje, el rechazo de
   los tokens antiguos y la ausencia de las rutas de Power BI.
 - `node AFRISAN_NUEVO/04_SEGUIMIENTO/GRAFICOS_2026_11_28/validar_graficos.mjs`: API real con
   PostgreSQL embebido y un recorrido conocido; 55 comprobaciones

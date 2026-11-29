@@ -1,13 +1,14 @@
 # Manual de usuario de AFRISAN
 
 Guía de uso por rol del sistema de gestión y trazabilidad de refrigerantes.
-Versión del **15/11/2026**, escrita a partir de las pantallas de `Afrisan.Nuevo.Web`
-(incluye la devolución, la anulación y la recarga de la migración 11).
+Versión del **29/11/2026**, escrita a partir de las pantallas de `Afrisan.Nuevo.Web`. Incluye la devolución,
+la anulación y la recarga (migración 11), los códigos cortos, la foto en todo pesaje y los datos del pedido
+(D-47 a D-49), los gráficos propios (D-51), la ayuda del QR para elegir cilindros (D-52) y la validación del RUT (DEF-08).
 Pendiente de revisar con usuarios de AFRISAN en la sesión de aceptación (G09).
 
 ## 1. Conceptos básicos
 
-- **Cilindro:** envase con código QR propio (`AFR-000001`), un solo tipo de gas, tara y capacidad en gramos.
+- **Cilindro:** envase con código QR propio (`AF-00001`; los registrados antes del 16/11 conservan su código largo `AFR-…`), un solo tipo de gas, tara y capacidad en gramos.
 - **Orden de trabajo (OT):** pedido de reemplazo o agregado de gas en una sucursal. Avanza así:
   `Asignada → EnProcesoDespacho → EnTerreno → PendienteBodega → PendienteRevision → Cerrada`.
   Bodega puede **devolver** la OT de `PendienteBodega` a `EnTerreno` con un motivo, y el
@@ -30,16 +31,21 @@ Reglas de seguridad:
 - Si el Administrador cambia tu rol o tu contraseña, tu sesión se cierra y debes ingresar de nuevo.
 - La cámara solo funciona si la dirección usa HTTPS. Si no está disponible, puedes subir una foto.
 
+**Identificar un cilindro:** en *Identificar cilindro*, escanea el QR con la cámara, sube una foto de la etiqueta
+o escribe el código (`AF-00001`, `AF-1` o `1`), el número de serie o la dirección de la ficha. Si la ficha se
+abre desde el QR, indica cuánto tardó desde la lectura.
+
 ## 3. Técnico
 
 Menú: **Mis órdenes de trabajo** e **Identificar cilindro**.
 
 1. **Ver mis OT:** en *Mis órdenes de trabajo* aparecen solo las OT asignadas a ti.
 2. **Retirar el cilindro de Bodega:** dentro de la OT, en *Retiro de bodega por el técnico*:
-   - elige un cilindro disponible del gas pedido, pésalo y toma la foto de la balanza;
+   - elige un cilindro disponible del gas pedido, de la lista o con **Escanear QR del cilindro**; pésalo y toma la foto de la balanza;
    - pulsa **Confirmar retiro e iniciar despacho**. El cilindro queda bajo tu custodia.
 3. **Registrar el trabajo en la sucursal:** en *Cambios y agregados*, pulsa **+ Registrar trabajo físico**.
-   - *Reemplazo:* indica el cilindro retirado de la sucursal y el instalado, con el peso bruto de ambos.
+   - *Reemplazo:* indica el cilindro retirado de la sucursal y el instalado, con el peso bruto de ambos. Puedes elegirlos de la
+     lista o con **Escanear QR del cilindro**: el QR no es obligatorio, pero evita elegir un envase equivocado (D-52).
    - *Agregado:* solo el cilindro instalado.
    - Adjunta al menos una foto del pesaje de cada cilindro. No se acepta la misma foto para dos envases.
    - **Guardar borrador local** guarda el trabajo en el celular. **Guardar y sincronizar borrador** lo envía a la API.
@@ -64,8 +70,8 @@ Menú: **Mis órdenes de trabajo** e **Identificar cilindro**.
 
 Menú: **Resumen**, **Órdenes de trabajo**, **Inventario de cilindros**, **Refrigerantes**, **Identificar cilindro**, **Mantenedores** y **Límites por sucursal**.
 
-- **Registrar cilindros:** en *Inventario de cilindros*, crea el cilindro con gas, tara y capacidad. Puedes registrar el primer pesaje en su detalle. Desde el detalle se descarga el QR para etiquetarlo.
-- **Recibir un cilindro retirado:** cuando el técnico informa la entrega, en la OT, *Recepción oficial de bodega*: pésalo en la balanza, escribe el peso bruto y pulsa **Confirmar recepción física**. También se reciben aquí los cilindros despachados que no se usaron. El cilindro retirado de la sucursal queda «Vacío»; el despachado que no se usó vuelve «Disponible».
+- **Registrar cilindros:** en *Inventario de cilindros*, crea el cilindro con gas, tara y capacidad. Si registras su peso inicial, adjunta la foto de la balanza; también puedes pesarlo después, en su detalle, con su foto. Desde el detalle se descarga el QR para etiquetarlo.
+- **Recibir un cilindro retirado:** cuando el técnico informa la entrega, en la OT, *Recepción oficial de bodega*: elige el cilindro (de la lista o con **Escanear QR del cilindro**), pésalo, escribe el peso bruto, adjunta la foto de la balanza y pulsa **Confirmar recepción física**. También se reciben aquí los cilindros despachados que no se usaron. El cilindro retirado de la sucursal queda «Vacío»; el despachado que no se usó vuelve «Disponible».
 - **Registrar una recarga:** cuando un cilindro «Vacío» vuelve recargado, abre su detalle, en *Registrar recarga* escribe el peso bruto, adjunta la foto de la balanza y pulsa **Registrar recarga**. Queda «Disponible» para nuevas OT.
 - **Aprobar la OT:** cuando el técnico la envía (`PendienteBodega`), revisa cilindros, pesos y fotos, marca la confirmación y pulsa **Aprobar y enviar al Autorizador**. No se puede aprobar mientras haya incidencias sin conclusión o rectificaciones pendientes.
 - **Devolver la OT:** si algo no corresponde, en *Devolver al técnico* escribe el motivo (mínimo 5 caracteres) y pulsa **Devolver la OT al técnico**. La OT vuelve a `EnTerreno`.
@@ -78,7 +84,7 @@ Menú: **Resumen**, **Órdenes de trabajo**, **Inventario de cilindros**, **Refr
 
 Menú: **Resumen**, **Órdenes de trabajo**, **Inventario**, **Refrigerantes**, **Identificar cilindro** y **Límites por sucursal**.
 
-1. **Crear una OT:** en *Órdenes de trabajo* → **+ Nueva OT**, completa sucursal, técnico, el pedido por refrigerante (gramos solicitados y autorizados) y los cilindros a retirar de la sucursal.
+1. **Crear una OT:** en *Órdenes de trabajo* → **+ Nueva OT**, completa sucursal, técnico, quién lo pidió en el cliente, la prioridad, la fecha programada (hoy o después), el pedido por refrigerante (gramos solicitados y autorizados) y los cilindros a retirar de la sucursal.
    - **Anular una OT:** mientras siga `Asignada` y sin retiros ni trabajos, en *Anular OT* escribe el motivo y pulsa **Anular OT**. Los cilindros previstos para retiro quedan libres.
 2. **Revisar incidencias:** en cualquier etapa abierta de la OT, escribe la conclusión y pulsa **Registrar conclusión**. Bodega no puede aprobar hasta que respondas las incidencias.
 3. **Revisar fotos y cerrar:** las fotos se habilitan después de la aprobación de Bodega. Compáralas con los registros, pulsa **Aprobar fotos y registro** y luego **Verificar y cerrar OT**.
@@ -102,7 +108,7 @@ Menú: todas las pantallas de consulta, más **Administración**, **Mantenedores
   - en **Gestionar** puedes activar o desactivar la cuenta, cambiar el rol o restablecer la contraseña;
   - no puedes modificar tu propia cuenta;
   - no se desactiva ni se cambia de rol a un técnico con OT abiertas o cilindros en custodia.
-- **Clientes y sucursales:** se crean en *Administración* y se editan o desactivan en *Mantenedores*. No se desactiva un cliente o una sucursal con OT abiertas o cilindros instalados.
+- **Clientes y sucursales:** se crean en *Administración* y se editan o desactivan en *Mantenedores*. El RUT del cliente se valida con su dígito verificador y se guarda sin puntos (`76123456-0`). No se desactiva un cliente o una sucursal con OT abiertas o cilindros instalados.
 - **Bajas de cilindros:** registra la baja como *Chatarra* o *Inactivo* con un motivo. La baja queda en el historial y la aplicación no permite revertirla.
 - **Precios y costos:**
   - registra el precio por gramo en CLP, EUR, USD o UF, con su fecha de vigencia;
@@ -122,4 +128,6 @@ Menú: todas las pantallas de consulta, más **Administración**, **Mantenedores
 | Conflicto de versión del borrador | Elegir si se conservan tus datos o la versión de la API. |
 | *El peso instalado difiere en más de 200 g…* | El gas no se consume antes de instalar: revisar la lectura de la balanza. Si el peso de salida estaba mal, pedir una rectificación. |
 | El cilindro no aparece para retirar | Puede estar «Vacío»: Bodega debe registrar su recarga primero. |
+| *El cilindro leído (…) no está en la lista de esta pantalla* | El QR es de otro envase: revisar el cilindro o elegirlo de la lista. |
+| *Ingresa un RUT válido, con su dígito verificador* | Revisar el RUT; se acepta con o sin puntos (`76.123.456-0`). |
 | Bodega no puede aprobar: *Incidencias sin revisar* o rectificación pendiente | El Autorizador debe responder la incidencia o resolver la rectificación; si el error es del técnico, Bodega devuelve la OT. |
