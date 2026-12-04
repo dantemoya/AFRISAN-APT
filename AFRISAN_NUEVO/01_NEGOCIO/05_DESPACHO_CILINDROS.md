@@ -2,7 +2,7 @@
 
 Actualización del 25/10/2026: el
 [retiro lo registra el Técnico, con peso y foto](12_FLUJO_TERRENO_DESPACHO_Y_REVISION.md).
-Ese acuerdo y su implementación en memoria sustituyen la atribución del registro
+Ese acuerdo, implementado primero en memoria y desde el 02/11 sobre Supabase, sustituye la atribución del registro
 del despacho a Bodega indicada en la propuesta histórica siguiente.
 
 Estado: propuesta para revisión de Dante; no aprobada ni implementada.

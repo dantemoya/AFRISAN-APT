@@ -36,8 +36,13 @@ de refrigerante; una OT puede incluir varios cilindros y refrigerantes.
 6. Dejar la OT disponible para que Bodega prepare y entregue los cilindros.
 
 Resultado: trabajo autorizado y técnico asignado. No se exige un segundo
-autorizador sin una regla expresa. Rechazo, anulación, reasignación y cambios
-posteriores a la autorización requieren definir sus condiciones.
+autorizador sin una regla expresa. Rechazo, reasignación y cambios posteriores
+a la autorización requieren definir sus condiciones.
+
+Decisión del 15/11/2026 (D-40): el Autorizador puede anular, con un motivo, una OT
+Asignada que todavía no tiene retiros de Bodega ni trabajos. La OT queda Anulada,
+un estado final, y los cilindros previstos para retiro quedan libres. Una OT con
+retiros o trabajos no se anula: se devuelve o se cierra con incidencia.
 
 ## 3. Verificar el trabajo y cerrar la OT
 
@@ -58,8 +63,12 @@ como condición normal del mismo trabajo. El Autorizador verifica la recepción;
 la recepción física y su registro corresponden a Bodega.
 
 Las condiciones del cierre son una propuesta apoyada por el prototipo actual.
-Falta acordar cómo devolver una OT al técnico para corrección y cómo tratar las
-excepciones que impidan completar una recepción.
+Desde el 15/11/2026, Bodega puede devolver la OT al técnico para corrección antes
+de aprobarla (D-39) y no la aprueba con incidencias sin conclusión ni
+rectificaciones pendientes; el Autorizador responde las incidencias en cualquier
+etapa abierta (D-41). Falta acordar cómo devolver una OT al técnico después de la
+aprobación de Bodega y cómo tratar las excepciones que impidan completar una
+recepción.
 
 ## 4. Revisar excesos y antecedentes de autorización
 

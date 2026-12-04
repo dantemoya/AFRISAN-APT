@@ -1,6 +1,9 @@
 # PN-05 · Consultar cilindros pendientes de devolución
 
-Estado: propuesta para revisión de Dante; no aprobada ni implementada.
+Estado: propuesta para revisión de Dante, sin aprobación de AFRISAN. Actualización del
+29/11/2026: la custodia (`CustodiaActual`) y la logística inversa están implementadas y
+verificadas (RF-07 en la especificación de requisitos); sus reglas falta validarlas con
+AFRISAN (D-36).
 Referencia: RN-02, RF-07 y HU-08. Seguimiento basado en registros, no geolocalización.
 
 ## Objetivo y actor

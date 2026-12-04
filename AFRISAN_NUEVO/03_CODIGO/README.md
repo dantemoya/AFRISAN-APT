@@ -1,23 +1,24 @@
 # AFRISAN · Código Fuente de la Solución Vigente (`AFRISAN.slnx`)
 
-Corte de implementación: **08/11/2026** · Responsable: **Dante Moya**.
+Corte de implementación: **29/11/2026** · Responsable: **Dante Moya**.
 
 Documentos de uso y operación: [manual de usuario por rol](MANUAL_USUARIO.md) y
-[guía de despliegue](DESPLIEGUE.md), que incluye las migraciones `08` a `10`,
+[guía de despliegue](DESPLIEGUE.md), que incluye las migraciones `08` a `12`,
 las variables de entorno, las imágenes Docker de [`Despliegue/`](Despliegue) y las
 comprobaciones con HTTPS. Gráficos de gestión: [GRAFICOS.md](GRAFICOS.md).
 Endpoints, roles y comandos: [especificación de la API](API.md). Respaldo,
 recuperación, secretos e incidentes: [manual de operación](MANUAL_OPERACION.md).
 
-Solución en **.NET 8** compuesta por **`Afrisan.Nuevo.Contratos`**, **`Afrisan.Nuevo.Api` (ASP.NET Core Web API)** y **`Afrisan.Nuevo.Web` (Blazor WebAssembly)**, conectada por defecto a **PostgreSQL 16 en Supabase** (esquema `afrisan`), **Supabase Storage privado** (bucket `afrisan-evidencias`) y módulo de **gráficos propios (`/graficos`, D-51)**.
+Solución en **.NET 8** compuesta por **`Afrisan.Nuevo.Contratos`**, **`Afrisan.Nuevo.Api` (ASP.NET Core Web API)**, **`Afrisan.Nuevo.Web` (Blazor WebAssembly)**, **`Afrisan.Nuevo.WebHost`** (sirve la web en App Service con sus cabeceras de seguridad, D-50) y **`Afrisan.Nuevo.Pruebas`** (xUnit), conectada por defecto a **PostgreSQL 16 en Supabase** (esquema `afrisan`), **Supabase Storage privado** (bucket `afrisan-evidencias`) y módulo de **gráficos propios (`/graficos`, D-51)**.
 
 ---
 
-## 1. Estado de los Módulos Implementados al `08/11/2026`
+## 1. Estado de los Módulos Implementados al `29/11/2026`
 
 Los módulos agregados el 08/11 están probados localmente. Sus migraciones se
 aplicaron en Supabase el 09/11/2026
-([registro](../04_SEGUIMIENTO/SUPABASE_2026_11_09.md)); falta desplegar.
+([registro](../04_SEGUIMIENTO/SUPABASE_2026_11_09.md)) y están publicados en Azure desde
+el 15/11; los gráficos del 28/11 (D-51) aún no se publican.
 
 | Módulo (08/11) | Ruta | Migración | Guía y evidencia |
 | --- | --- | --- | --- |
@@ -80,14 +81,14 @@ dotnet run --project Afrisan.Nuevo.Api --launch-profile http -- --verificar-graf
 
 ## 4. Pendientes para el Cierre de Fase 2 / Fase 3
 
-- **Despliegue:** publicar la API y la web con HTTPS ([`DESPLIEGUE.md`](DESPLIEGUE.md)). Las migraciones `08` a `10` ya están en Supabase.
+- **Despliegue:** la API y la web están en Azure con HTTPS desde el 15/11 ([`DESPLIEGUE.md`](DESPLIEGUE.md)) y las migraciones `08` a `12` ya están en Supabase; falta publicar lo corregido desde el 18/11 (D-51, DEF-07, DEF-08, DEF-15, DEF-16 y DEF-17) y llevar las fotos a Supabase Storage (DEF-11).
 - **`G04` / `G05`:** ensayos con cámara física y sin red en un Android real, después del despliegue.
 - **`G06`:** validar con AFRISAN la regla de límites implementada (gramos netos instalados confirmados, calendario chileno).
 - **`G07`:** integración con Defontana (sujeta a credenciales o contrato del ERP) y certificados de disposición, diferidos.
 - **`G08`:** probar los gráficos con los datos de Supabase y validar los indicadores con AFRISAN.
 - **`G09`:** sesión de aceptación con usuarios y revisión del [manual de usuario](MANUAL_USUARIO.md).
 - **Calidad:**
-  - ampliar xUnit hacia la meta del 80 % de cobertura (hoy 29 %);
+  - ampliar xUnit hacia la meta del 80 % de cobertura (32 % de líneas, medido el 12/11);
   - paginar el listado de OT. Desde el 10/11/2026 ya no consulta cada OT por separado: arma todas con 10 consultas en total (con 18 OT en Supabase bajó de ~29 s a ~2,5 s, con la misma respuesta). La paginación se difiere porque el modo sin conexión del técnico guarda la lista completa.
   - No se guarda en caché la verificación del bucket de Storage: la prueba de Storage exige detectar de inmediato un bucket que pasó a público.
 

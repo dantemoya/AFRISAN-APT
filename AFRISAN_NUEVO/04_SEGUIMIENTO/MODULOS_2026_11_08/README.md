@@ -122,5 +122,5 @@ Al vencer se necesita conexión para entrar de nuevo; los borradores permanecen.
 Power BI Desktop se instaló. El control de Windows no pudo iniciar su entorno,
 incluso tras reiniciarlo (`failed to prepare MXC sandbox: permission path cannot
 be represented losslessly`). Por eso no se afirma revisión visual ni creación
-de un `.pbix`. [Proyecto y pasos restantes](../../03_CODIGO/PowerBI/README.md).
+de un `.pbix`. [Proyecto y pasos restantes](../../03_CODIGO/POWER_BI.md) (el proyecto se retiró el 28/11/2026, D-51).
 Publicación, permisos y ReportId requieren la cuenta/área de trabajo de la empresa.

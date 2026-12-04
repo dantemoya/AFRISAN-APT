@@ -14,6 +14,11 @@ técnico. Se añadió una entrega en memoria con OT manual de soporte, sin
 modificar Supabase. Ver [TRABAJO_TECNICO.md](../03_CODIGO/TRABAJO_TECNICO.md)
 para el alcance real y las decisiones que siguen pendientes.
 
+Estado al 29/11/2026: la OT está implementada sobre Supabase según el
+[flujo vigente](12_FLUJO_TERRENO_DESPACHO_Y_REVISION.md), con código `OT-00001` (D-47),
+solicitante, prioridad y fecha programada (D-49), devolución por Bodega (D-39) y anulación
+por el Autorizador (D-40).
+
 ## Definición proporcionada
 
 1. La OT comienza cuando una sucursal necesita un cambio de cilindros/refrigerante.

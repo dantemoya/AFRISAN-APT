@@ -128,7 +128,10 @@ en sucursal, recepción física de envases y cierre administrativo de OT.
 
 Confirmado: el Autorizador es responsable de verificación/cierre. El técnico
 no cierra unilateralmente la OT administrativa. Los estados y condiciones de
-envío, devolución para corrección y cierre siguen pendientes.
+envío y cierre siguen pendientes.
+
+Decisión del 15/11/2026 (D-39): antes de aprobarla, Bodega puede devolver la OT al
+técnico con un motivo; el técnico corrige y la vuelve a enviar a revisión.
 
 ## T-08 · Solicitar rectificación de información
 

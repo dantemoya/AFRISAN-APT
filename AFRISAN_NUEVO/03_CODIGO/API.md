@@ -198,5 +198,6 @@ No abren el servidor web; terminan con código 0 si todo salió bien.
 | `--actualizar-mantenedores` | Aplica la migración 09 |
 | `--actualizar-costos-limites` | Aplica la migración 10 |
 | `--actualizar-devolucion-recarga` | Aplica la migración 11 |
+| `--actualizar-codigos-fotos-pedido` | Aplica la migración 12 |
 
 Ejemplo: `dotnet run --project AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Api -- --verificar-supabase`

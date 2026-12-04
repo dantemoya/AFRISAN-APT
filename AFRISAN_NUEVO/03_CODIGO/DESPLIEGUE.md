@@ -1,9 +1,10 @@
 # Despliegue público de AFRISAN
 
-Guía para publicar la API y la web con HTTPS. **Estado al 09/11/2026:** la
-aplicación está preparada para producción y la base de Supabase ya tiene las
-migraciones `08` a `10`, pero la API y la web todavía no están desplegadas. El
-proveedor de hosting y su cuenta los elige y crea el responsable del proyecto.
+Guía para publicar la API y la web con HTTPS. **Estado al 29/11/2026:** la API
+(`afrisan-api-dm`) y la web están publicadas en Azure desde el 15/11; desde el 18/11 la
+web tiene dirección propia, https://afrisan.azurewebsites.net (D-50), y queda una copia de
+respaldo en Static Web Apps. La base de Supabase tiene las migraciones `08` a `12`. Falta
+publicar lo corregido desde el 18/11 (D-51, DEF-07, DEF-08, DEF-15, DEF-16 y DEF-17).
 
 ## 1. Qué cambia fuera de Development
 

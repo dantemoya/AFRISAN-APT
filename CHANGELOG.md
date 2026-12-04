@@ -10,6 +10,60 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 ### Agregado
 - Pruebas del módulo de gráficos (28/11, D-51): 482 pruebas xUnit y `GRAFICOS_2026_11_28/validar_graficos.mjs` (API real
   con PostgreSQL embebido, 55 comprobaciones). `--verificar-graficos` reemplaza a `--verificar-powerbi`.
+
+### Cambiado
+- Módulo de gráficos propio en reemplazo de Power BI (28/11, D-51): `/graficos` para Administrador y Jefatura, con
+  indicadores, actividad por día, semana o mes, inventario, OT, kg solicitados, autorizados e instalados por
+  refrigerante, consumo por sucursal (D-45) y valoración del refrigerante. La API agrega los datos en PostgreSQL
+  (`GET /api/v1/graficos`) y la web los dibuja con componentes SVG propios, sin bibliotecas ni servicios externos y sin
+  estilos en línea. Las direcciones `/power-bi*` llevan a `/graficos`. Guía en `AFRISAN_NUEVO/03_CODIGO/GRAFICOS.md`.
+
+### Corregido
+- Documentación alineada con el código (04/12): reglas D-39 a D-43 en los procesos del negocio y estado actual de
+  PN-01 a PN-05; migraciones 11 y 12 en las guías, el diccionario de datos y su generador; acceso de la API por tabla;
+  guía de despliegue y README del código con el estado publicado; diagramas UML con gráficos propios, devolución,
+  anulación, recarga y QR opcional; cifras del informe final, de la especificación de requisitos y del mapa documental;
+  enlaces a archivos de Power BI retirados. Lo publicado en Azure entre el 15 y el 18/11 pasa a su propia versión.
+- DEF-07 (29/11): por decisión del autor, escanear el QR no es obligatorio (D-52), pero ayuda a elegir el cilindro. «Escanear QR
+  del cilindro» en el cambio en terreno (retirado e instalado), en el retiro de Bodega y en la recepción elige en la lista el
+  cilindro leído, por su código, la dirección de su ficha o su número de serie. La lista sigue disponible.
+- DEF-16 (29/11, corregido en el código; falta medir en el celular): la ficha usa el cilindro que «Identificar cilindro» ya leyó
+  y pide a la vez su historial, sus pesajes y su QR (antes eran cuatro llamadas en serie); el lector analiza un cuadro cada
+  150 ms y prueba el negativo uno de cada cuatro; «Identificar» abre la conexión con la API al entrar, y la ficha muestra el
+  tiempo desde la lectura del QR. Pruebas: 2 xUnit (503 en total) y `DEFECTOS_2026_11_29/validar_qr.mjs` en el navegador.
+- DEF-08 (29/11): el RUT del cliente se valida con su dígito verificador (módulo 11) al crearlo y al editarlo, en la API y en
+  la web, y se guarda sin puntos (`76123456-0`). Un cliente ya registrado con un RUT inválido se corrige al editarlo.
+  17 pruebas xUnit nuevas (501 en total) y tres comprobaciones nuevas en las baterías.
+- DEF-17 (29/11): desde la reconexión automática del 12/11, al volver la red la web llevaba a `/acceso` a quien trabajaba
+  sin conexión, aunque su sesión siguiera vigente, porque aplicaba por un instante una sesión vacía. Ahora `SesionService`
+  aplica la sesión una sola vez. Dos pruebas xUnit nuevas (484 en total). Todavía no se publica en Azure.
+- Baterías de integración del 08/11 (`Validar-Modulos.ps1`), que fallaban al iniciar desde D-48: envían la foto de la
+  balanza y los datos del pedido, aplican las migraciones 11 y 12, siguen D-41 y prueban los gráficos de D-51. El socket de
+  PGlite admite 4 conexiones para evitar cortes intermitentes (HTTP 503). «Validación completa» el 29/11; resultados en
+  `AFRISAN_NUEVO/04_SEGUIMIENTO/BATERIAS_2026_11_28`, sin reemplazar los del 08/11.
+- Plan de pruebas 06: el resumen por nivel (recalculado desde la matriz 07) y la fila Sistema de los niveles de prueba, que
+  una edición del 17/11 había alterado al reemplazar celdas con el mismo contenido.
+- DEF-15 (18/11): si la base rechaza la operación, la API borra la foto que acababa de guardar en el disco o en Storage, solo si
+  esa solicitud la creó. Cubre el retiro, la foto del borrador, la recepción, la recarga, el pesaje inicial y la rectificación.
+  Verificado con `validar_defectos.mjs` (73 de 73, PostgreSQL embebido) y 7 pruebas xUnit nuevas (495 en total). Todavía no se
+  publica en Azure: se publica después del 19/11.
+
+### Eliminado
+- Módulo Power BI (28/11, D-51): rutas `/api/v1/power-bi/*` (resumen, paquete ZIP, token de 30 días, tablas, proyecto
+  conectado y demostración), proyecto PBIP, datos simulados y su generador, `Configurar-PowerBI.ps1` y la configuración
+  `PowerBi__*` y `PowerBiDemo__*`. La CSP de la web ya no permite marcos de `app.powerbi.com`.
+
+### Seguridad
+- Un token de Power BI emitido antes del 28/11 (claim `alcance=powerbi`) se rechaza con 401 aunque siga vigente: sin el
+  middleware que lo limitaba a leer tablas, habría valido como una sesión completa por hasta 30 días.
+
+## 2026-11-18 · Publicación en Azure
+
+La API y la web se publicaron en Azure el 15/11 (D-35 y D-46) y de nuevo el 17/11, con la migración `12`;
+el 18/11 la web pasó a https://afrisan.azurewebsites.net (D-50). Esta versión agrupa también la
+documentación y las pruebas del 11 al 18/11.
+
+### Agregado
 - CDP-19 (18/11): lectura del QR con la cámara del celular sobre la web publicada. Queda aprobado con observación: abrió la
   ficha correcta con los tres formatos de código, pero en unos 5 s la primera vez y menos de 3 s después (la meta es 2 s). El
   tiempo queda como DEF-16, con plan de mitigación (`AFRISAN_NUEVO/04_SEGUIMIENTO/PRUEBAS_2026_11_18`). Plan de pruebas: 65 de 72.
@@ -70,11 +124,6 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 - Archivo `LICENSE`: el código es propiedad del autor, todos los derechos reservados.
 
 ### Cambiado
-- Módulo de gráficos propio en reemplazo de Power BI (28/11, D-51): `/graficos` para Administrador y Jefatura, con
-  indicadores, actividad por día, semana o mes, inventario, OT, kg solicitados, autorizados e instalados por
-  refrigerante, consumo por sucursal (D-45) y valoración del refrigerante. La API agrega los datos en PostgreSQL
-  (`GET /api/v1/graficos`) y la web los dibuja con componentes SVG propios, sin bibliotecas ni servicios externos y sin
-  estilos en línea. Las direcciones `/power-bi*` llevan a `/graficos`. Guía en `AFRISAN_NUEVO/03_CODIGO/GRAFICOS.md`.
 - La web tiene dirección propia, **https://afrisan.azurewebsites.net** (18/11, D-50). Es un App Service en
   el mismo plan B1 de la API, sin costo extra, servido por el proyecto nuevo `Afrisan.Nuevo.WebHost`, que
   aplica las cabeceras de `staticwebapp.config.json`. Se publica con `Despliegue/Publicar-Web-AppService.ps1`.
@@ -108,29 +157,6 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
 - El Autorizador responde las incidencias en cualquier etapa abierta de la OT (D-41).
 
 ### Corregido
-- DEF-07 (29/11): por decisión del autor, escanear el QR no es obligatorio (D-52), pero ayuda a elegir el cilindro. «Escanear QR
-  del cilindro» en el cambio en terreno (retirado e instalado), en el retiro de Bodega y en la recepción elige en la lista el
-  cilindro leído, por su código, la dirección de su ficha o su número de serie. La lista sigue disponible.
-- DEF-16 (29/11, corregido en el código; falta medir en el celular): la ficha usa el cilindro que «Identificar cilindro» ya leyó
-  y pide a la vez su historial, sus pesajes y su QR (antes eran cuatro llamadas en serie); el lector analiza un cuadro cada
-  150 ms y prueba el negativo uno de cada cuatro; «Identificar» abre la conexión con la API al entrar, y la ficha muestra el
-  tiempo desde la lectura del QR. Pruebas: 2 xUnit (503 en total) y `DEFECTOS_2026_11_29/validar_qr.mjs` en el navegador.
-- DEF-08 (29/11): el RUT del cliente se valida con su dígito verificador (módulo 11) al crearlo y al editarlo, en la API y en
-  la web, y se guarda sin puntos (`76123456-0`). Un cliente ya registrado con un RUT inválido se corrige al editarlo.
-  17 pruebas xUnit nuevas (501 en total) y tres comprobaciones nuevas en las baterías.
-- DEF-17 (29/11): desde la reconexión automática del 12/11, al volver la red la web llevaba a `/acceso` a quien trabajaba
-  sin conexión, aunque su sesión siguiera vigente, porque aplicaba por un instante una sesión vacía. Ahora `SesionService`
-  aplica la sesión una sola vez. Dos pruebas xUnit nuevas (484 en total). Todavía no se publica en Azure.
-- Baterías de integración del 08/11 (`Validar-Modulos.ps1`), que fallaban al iniciar desde D-48: envían la foto de la
-  balanza y los datos del pedido, aplican las migraciones 11 y 12, siguen D-41 y prueban los gráficos de D-51. El socket de
-  PGlite admite 4 conexiones para evitar cortes intermitentes (HTTP 503). «Validación completa» el 29/11; resultados en
-  `AFRISAN_NUEVO/04_SEGUIMIENTO/BATERIAS_2026_11_28`, sin reemplazar los del 08/11.
-- Plan de pruebas 06: el resumen por nivel (recalculado desde la matriz 07) y la fila Sistema de los niveles de prueba, que
-  una edición del 17/11 había alterado al reemplazar celdas con el mismo contenido.
-- DEF-15 (18/11): si la base rechaza la operación, la API borra la foto que acababa de guardar en el disco o en Storage, solo si
-  esa solicitud la creó. Cubre el retiro, la foto del borrador, la recepción, la recarga, el pesaje inicial y la rectificación.
-  Verificado con `validar_defectos.mjs` (73 de 73, PostgreSQL embebido) y 7 pruebas xUnit nuevas (495 en total). Todavía no se
-  publica en Azure: se publica después del 19/11.
 - Códigos de OT y de cilindro de 8 caracteres, `OT-00001` y `AF-00001` (16/11, D-47, DEF-09); los códigos
   largos anteriores se siguen aceptando y ya no ensanchan la página.
 - Todo pesaje exige foto de la balanza, también el pesaje inicial y la recepción de Bodega (16/11, D-48, DEF-06).
@@ -156,15 +182,6 @@ hora de Chile. El detalle de cada cambio está en el historial de Git.
   revisión», «1 fotos», «los kilos» en campos de gramos y avisos de módulos que ya existen.
 - La dirección `…/api/v1/power-bi/tablas/` ya no responde 404. Con ese error, Power BI
   Desktop detenía la conexión al probar el origen, antes de pedir las credenciales.
-
-### Eliminado
-- Módulo Power BI (28/11, D-51): rutas `/api/v1/power-bi/*` (resumen, paquete ZIP, token de 30 días, tablas, proyecto
-  conectado y demostración), proyecto PBIP, datos simulados y su generador, `Configurar-PowerBI.ps1` y la configuración
-  `PowerBi__*` y `PowerBiDemo__*`. La CSP de la web ya no permite marcos de `app.powerbi.com`.
-
-### Seguridad
-- Un token de Power BI emitido antes del 28/11 (claim `alcance=powerbi`) se rechaza con 401 aunque siga vigente: sin el
-  middleware que lo limitaba a leer tablas, habría valido como una sesión completa por hasta 30 días.
 
 ## 2026-11-10
 

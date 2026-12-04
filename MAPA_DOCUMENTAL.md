@@ -1,7 +1,7 @@
 # Mapa documental del proyecto AFRISAN
 
 Índice de toda la documentación del proyecto, ordenada por las áreas del ciclo de
-vida de un proyecto de software. Corte: **14/11/2026**. Responsable: Dante Moya.
+vida de un proyecto de software. Corte: **29/11/2026**. Responsable: Dante Moya.
 
 ## Cómo se armó este mapa
 
@@ -20,8 +20,8 @@ de software reales:
   Ley 21.719 de Chile (vigencia prevista el 01/12/2026; hay un proyecto en el
   Congreso para postergarla).
 
-Cada documento indica su estado: **Existente**, **Nuevo (11/11)** si se agregó en esta
-revisión, o **Pendiente** si depende de un hecho que todavía no ocurre.
+Cada documento indica su estado: **Existente**, **Nuevo (fecha)** si se agregó en las
+revisiones desde el 11/11, o **Pendiente** si depende de un hecho que todavía no ocurre.
 
 ## 1. Inicio y gestión del proyecto
 
@@ -40,7 +40,7 @@ revisión, o **Pendiente** si depende de un hecho que todavía no ocurre.
 | Registro de decisiones y cambios (D-01 a D-52) | `AFRISAN_NUEVO/04_SEGUIMIENTO/DECISIONES_Y_PENDIENTES.md` | Existente |
 | Tablero de seguimiento por sprints | `AFRISAN_NUEVO/04_SEGUIMIENTO/TRELLO_2026_11_19/Tablero_AFRISAN.md` (corte del 19/11; los anteriores, en `TRELLO_2026_11_18/`, `TRELLO_2026_11_08/` y `TRELLO_2026_10_29/`) | Existente |
 | Informes de Fase 1, avance y monitoreo | `Fase 1/…/05_…`, `Fase 2/Evidencias Proyecto/Evidencias de documentación/02_` y `03_` | Existente |
-| **Informe final del Proyecto APT** | `Fase 2/Evidencias Grupales/Informe_Final_Proyecto_APT_Afrisan_DM.docx` | Existente; movido el 14/11 a la carpeta que pide el docente y actualizado al 15/11 (recorrido completo y correcciones D-39 a D-43) |
+| **Informe final del Proyecto APT** | `Fase 2/Evidencias Grupales/Informe_Final_Proyecto_APT_Afrisan_DM.docx` | Existente; movido el 14/11 a la carpeta que pide el docente, actualizado al 15/11 (recorrido completo y correcciones D-39 a D-43) y revisado el 29/11 (gráficos propios, D-51, y correcciones del 29/11) |
 | **Presentación final de Fase 2** | `Fase 2/Evidencias Grupales/Presentacion_Final_Fase_2_Afrisan_DM.pptx` (y `.pdf`) | Nuevo (19/11); expuesta ese día. Reemplaza a `Fase 2/Evidencias Proyecto/Presentación Proyecto.pptx` (08/11) |
 | **Registro de riesgos, supuestos y lecciones aprendidas** | `Fase 2/Evidencias Proyecto/Evidencias de documentación/10_Registro_de_Riesgos_y_Lecciones_Afrisan_DM.xlsx` | Nuevo (11/11) |
 | **Acta de cierre del proyecto** | `Fase 2/Evidencias Proyecto/Evidencias de documentación/12_Acta_de_Cierre_del_Proyecto_Afrisan_DM.docx` | Nuevo (11/11), se firma al cierre |
@@ -52,8 +52,8 @@ revisión, o **Pendiente** si depende de un hecho que todavía no ocurre.
 | Documento | Ubicación | Estado |
 | --- | --- | --- |
 | Entrevista técnica con AFRISAN | `Fase 1/Documentación del proyecto/07_Pauta_y_Registro_de_Entrevista_Afrisan_DM.docx` | Existente |
-| Reglas de negocio por proceso (PN-01 a PN-05 y flujo vigente) | `AFRISAN_NUEVO/01_NEGOCIO/` | Existente |
-| **Especificación de requisitos de software (ERS)** | `Fase 2/Evidencias Proyecto/Evidencias de documentación/08_Especificacion_de_Requisitos_Afrisan_DM.docx` | Nuevo (11/11) |
+| Reglas de negocio por proceso (PN-01 a PN-05 y flujo vigente) | `AFRISAN_NUEVO/01_NEGOCIO/` | Existente; estado de cada proceso actualizado al 29/11 |
+| **Especificación de requisitos de software (ERS)** | `Fase 2/Evidencias Proyecto/Evidencias de documentación/08_Especificacion_de_Requisitos_Afrisan_DM.docx` | Nuevo (11/11); actualizado al 29/11 |
 
 ## 3. Diseño
 
@@ -62,9 +62,9 @@ revisión, o **Pendiente** si depende de un hecho que todavía no ocurre.
 | Arquitectura 4+1 y modelo de datos | `Fase 1/Documentación del proyecto/Arquitectura/01_Arquitectura_y_Modelo_de_Datos_Afrisan_DM.docx` | Existente |
 | Evaluación de arquitectura ATAM | `Fase 1/Documentación del proyecto/Arquitectura/AFRISAN_ATAM_Fase_1_Arquitectura_Propuesta.docx` | Existente |
 | Diagramas de despliegue y componentes, MER y mockups | `Fase 1/Documentación del proyecto/Sprint 0/` | Existente (diseño de la Fase 1, modelo de recarga) |
-| **Diagramas UML vigentes (casos de uso, componentes, secuencia) y MER del esquema actual** | `Fase 2/Evidencias Proyecto/Evidencias de documentación/15_Diagramas_UML_y_Modelo_de_Datos_Afrisan_DM.md` | Nuevo (14/11) |
+| **Diagramas UML vigentes (casos de uso, componentes, secuencia) y MER del esquema actual** | `Fase 2/Evidencias Proyecto/Evidencias de documentación/15_Diagramas_UML_y_Modelo_de_Datos_Afrisan_DM.md` | Nuevo (14/11); actualizado al 29/11 (gráficos propios, devolución, anulación, recarga y QR opcional) |
 | Diccionario de datos | `AFRISAN_NUEVO/02_BASE_DATOS/DICCIONARIO_ESQUEMA_AFRISAN.md` | Existente |
-| Scripts de base de datos (migraciones 05 a 10) | `AFRISAN_NUEVO/02_BASE_DATOS/` | Existente |
+| Scripts de base de datos (modelo `05`, `07` y migraciones `08` a `12`) | `AFRISAN_NUEVO/02_BASE_DATOS/` | Existente |
 | **Especificación de la API (interfaces)** | `AFRISAN_NUEVO/03_CODIGO/API.md` | Nuevo (11/11) |
 
 ## 4. Construcción
@@ -81,8 +81,8 @@ revisión, o **Pendiente** si depende de un hecho que todavía no ocurre.
 
 | Documento | Ubicación | Estado |
 | --- | --- | --- |
-| Plan de pruebas | `Fase 2/Evidencias Proyecto/Evidencias de documentación/06_Plan_de_Pruebas_Afrisan_DM.docx` | Existente (versión 1.1 del 15/11, con el recorrido del 14/11) |
-| Matriz de casos, aceptación, satisfacción, trazabilidad y defectos | `Fase 2/Evidencias Proyecto/Evidencias de documentación/07_Matriz_de_Casos_de_Prueba_Afrisan_DM.xlsx` | Existente (15/11: 72 casos y 14 defectos) |
+| Plan de pruebas | `Fase 2/Evidencias Proyecto/Evidencias de documentación/06_Plan_de_Pruebas_Afrisan_DM.docx` | Existente (versión 1.4 del 29/11, con el recorrido del 14/11 y D-51) |
+| Matriz de casos, aceptación, satisfacción, trazabilidad y defectos | `Fase 2/Evidencias Proyecto/Evidencias de documentación/07_Matriz_de_Casos_de_Prueba_Afrisan_DM.xlsx` | Existente (29/11: 72 casos y 17 defectos) |
 | Pruebas automatizadas (xUnit) | `AFRISAN_NUEVO/03_CODIGO/Afrisan.Nuevo.Pruebas/` y `.github/workflows/ci.yml` | Existente |
 | Evidencias de validación por incremento | `AFRISAN_NUEVO/04_SEGUIMIENTO/` | Existente |
 | Informe de resultados de pruebas | Se incorpora al informe final | Pendiente: después de ejecutar despliegue, terreno y aceptación |

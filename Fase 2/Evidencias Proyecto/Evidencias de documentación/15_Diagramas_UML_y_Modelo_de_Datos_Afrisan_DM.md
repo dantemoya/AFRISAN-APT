@@ -1,6 +1,6 @@
 # Diagramas UML y modelo de datos vigente
 
-Proyecto APT AFRISAN · Responsable: Dante Moya · Corte: 14/11/2026
+Proyecto APT AFRISAN · Responsable: Dante Moya · Corte: 29/11/2026
 
 Los diagramas describen la solución vigente (`AFRISAN_NUEVO`). Están escritos en Mermaid,
 que GitHub dibuja al abrir este archivo. Los diagramas de la Fase 1 (vistas 4+1, componentes,
@@ -34,15 +34,18 @@ flowchart LR
         UC12(["Definir límites por sucursal y gas"])
         UC13(["Revisar excesos de límite"])
         UC14(["Registrar precios y valorar costos"])
-        UC15(["Ver indicadores en Power BI"])
+        UC15(["Ver gráficos de gestión en /graficos"])
         UC16(["Gestionar usuarios, clientes y sucursales"])
         UC17(["Dar de baja un cilindro"])
+        UC18(["Devolver la OT al Técnico"])
+        UC19(["Anular una OT sin trabajos"])
+        UC20(["Registrar la recarga de un cilindro"])
     end
     T --- UC01 & UC05 & UC06 & UC07 & UC10
-    B --- UC01 & UC02 & UC03 & UC08 & UC10 & UC12
-    AU --- UC01 & UC04 & UC09 & UC11
+    B --- UC01 & UC02 & UC03 & UC08 & UC10 & UC12 & UC18 & UC20
+    AU --- UC01 & UC04 & UC09 & UC11 & UC19
     J --- UC01 & UC03 & UC12 & UC13 & UC15
-    AD --- UC01 & UC02 & UC03 & UC14 & UC15 & UC16 & UC17
+    AD --- UC01 & UC02 & UC03 & UC14 & UC15 & UC16 & UC17 & UC20
 ```
 
 Los permisos de cada caso de uso están en la [especificación de la API](../../../AFRISAN_NUEVO/03_CODIGO/API.md).
@@ -67,7 +70,7 @@ flowchart TB
         REP["Repositorios PostgreSQL<br/>PgInventario, PgTrabajo, PgUsuarios,<br/>PgRectificaciones, PgMantenedores, PgBajas,<br/>PgCostos, PgLimites"]
         MEM["Almacenes en memoria<br/>solo en Development"]
         FOT["SupabaseFotos"]
-        PBI["Power BI<br/>token, tablas y proyecto PBIP"]
+        GRA["Gráficos (D-51)<br/>indicadores agregados en PostgreSQL"]
     end
     BD[("PostgreSQL 16<br/>esquema afrisan")]
     ST[("Supabase Storage")]
@@ -75,16 +78,17 @@ flowchart TB
     CLI --> DTO
     EPT --> DTO
     CLI -- "HTTPS + JSON" --> EPT
-    EPT --> SEG & REP & MEM & FOT & PBI
+    EPT --> SEG & REP & MEM & FOT & GRA
     REP --> BD
-    PBI --> BD
+    GRA --> BD
     FOT --> ST
 ```
 
 ## 3. Despliegue
 
 El diagrama de despliegue está en la sección 6 del [README](../../../README.md). La API y la
-web irán en Microsoft Azure (D-35); la base de datos y las fotos siguen en Supabase.
+web están en Microsoft Azure desde el 15/11 (D-35 y D-46), con la web en App Service desde el
+18/11 (D-50); la base de datos y las fotos siguen en Supabase.
 
 ## 4. Secuencia: retiro de un cilindro desde Bodega
 
@@ -97,7 +101,7 @@ sequenceDiagram
     participant A as API
     participant S as Storage privado
     participant D as PostgreSQL
-    T->>W: Escanea el QR, ingresa el peso y toma la foto
+    T->>W: Escanea el QR o elige el cilindro en la lista (D-52), ingresa el peso y toma la foto
     W->>A: POST /{id}/entregas (JWT)
     A->>A: Valida el rol, la OT asignada, la foto y el peso (tara y capacidad)
     alt La validación falla
@@ -126,6 +130,10 @@ sequenceDiagram
     T->>A: POST /{id}/termino-tecnico
     A->>D: La OT pasa a revisión de Bodega
     B->>A: POST /{id}/recepciones (peso recibido independiente)
+    opt Hay un error que el Técnico debe corregir (D-39)
+        B->>A: POST /{id}/devolver con el motivo
+        A->>D: La OT vuelve al Técnico, que corrige y la envía de nuevo
+    end
     B->>A: POST /{id}/aprobar-bodega
     A->>D: La OT pasa al Autorizador
     AU->>A: POST /{id}/revision-autorizador

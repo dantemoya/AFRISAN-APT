@@ -5,11 +5,13 @@
 Flujo descrito en la conversación a solicitud de Dante. **Pendiente de su revisión
 y confirmación**; no se declara aprobado por el cliente ni implementado.
 
-Actualización posterior: primera versión en memoria implementada en
-[03_CODIGO](../03_CODIGO/README.md). Incluye listado, filtros de estado/gas,
-búsqueda por código/serie, detalle, QR e historial de alta/pesaje. Las secciones
-de OT, custodia, terreno y retorno siguen pendientes; no se consideran
-implementadas por esta actualización. La aceptación del proceso sigue pendiente.
+Actualización del 29/11/2026: implementado sobre Supabase en
+[03_CODIGO](../03_CODIGO/README.md). Incluye listado con filtros de estado y gas, ficha
+con QR, historial y pesajes con sus fotos (D-48), e «Identificar cilindro» por código
+corto o largo, dirección de la ficha o número de serie; escanear el QR ayuda, pero no es
+obligatorio (D-52). La OT, la custodia, el terreno y el retorno también están
+implementados según el [flujo vigente](12_FLUJO_TERRENO_DESPACHO_Y_REVISION.md). La
+aceptación del proceso con AFRISAN sigue pendiente (D-36).
 
 ## Objetivo y actor
 

@@ -1,8 +1,8 @@
 # Diccionario del esquema `afrisan` (vigente)
 
-- **Fuente:** `05_Crear_Afrisan_Sin_Emisiones.sql` (mismo esquema que `06`) más las migraciones aditivas `07_Habilitar_Persistencia.sql`, `08_Rectificacion_Pesajes.sql`, `09_Mantenedores_Bajas.sql`, `10_Costos_Limites.sql` y `11_Devolucion_Anulacion_Recarga.sql`.
+- **Fuente:** `05_Crear_Afrisan_Sin_Emisiones.sql` (mismo esquema que `06`) más las migraciones aditivas `07_Habilitar_Persistencia.sql`, `08_Rectificacion_Pesajes.sql`, `09_Mantenedores_Bajas.sql`, `10_Costos_Limites.sql`, `11_Devolucion_Anulacion_Recarga.sql` y `12_Codigos_Fotos_Pedido.sql`.
 - **Contenido:** 32 tablas y 9 vistas en PostgreSQL 16 (Supabase): 30 tablas y 8 vistas del modelo base más `RectificacionPesaje` (`08`), `TiposCambio` (`10`) y la vista `PesajeVigente` (`08`).
-- **Estado de instalación:** el modelo base y `07` están aplicados en Supabase desde el 02/11/2026 (`04_SEGUIMIENTO/PERSISTENCIA_2026_11_02`); `08`, `09` y `10` se aplicaron el 09/11/2026 (`04_SEGUIMIENTO/SUPABASE_2026_11_09.md`); `11` se aplicó el 15/11/2026 (`04_SEGUIMIENTO/CORRECCIONES_2026_11_14`).
+- **Estado de instalación:** el modelo base y `07` están aplicados en Supabase desde el 02/11/2026 (`04_SEGUIMIENTO/PERSISTENCIA_2026_11_02`); `08`, `09` y `10` se aplicaron el 09/11/2026 (`04_SEGUIMIENTO/SUPABASE_2026_11_09.md`); `11` se aplicó el 15/11/2026 (`04_SEGUIMIENTO/CORRECCIONES_2026_11_14`) y `12` el 17/11/2026 (`04_SEGUIMIENTO/DEFECTOS_2026_11_16`).
 - **Generado con:** `perl generar_diccionario.pl > DICCIONARIO_ESQUEMA_AFRISAN.md`. Si cambia el SQL, vuelve a generarlo en vez de editarlo a mano.
 - **Convenciones:** PK = clave primaria, FK = clave foránea, UQ = único. Las masas se guardan en gramos enteros y las fechas en `timestamptz`.
 - **Seguridad:** RLS está activo en las 32 tablas y no hay acceso para `PUBLIC`, `anon` ni `authenticated`. La columna *Acceso API* indica los permisos del rol `afrisan_api` después de `10`; 2 tablas siguen sin acceso porque su módulo quedó diferido.
@@ -17,7 +17,7 @@
 | 4 | [`Sucursales`](#Sucursales) | Operación | 6 | SELECT, INSERT, UPDATE |
 | 5 | [`Refrigerantes`](#Refrigerantes) | Operación | 5 | SELECT, INSERT, UPDATE |
 | 6 | [`Cilindros`](#Cilindros) | Operación | 13 | SELECT, INSERT, UPDATE |
-| 7 | [`OrdenTrabajo`](#OrdenTrabajo) | Operación | 18 | SELECT, INSERT, UPDATE |
+| 7 | [`OrdenTrabajo`](#OrdenTrabajo) | Operación | 21 | SELECT, INSERT, UPDATE |
 | 8 | [`DetalleOT`](#DetalleOT) | Operación | 4 | SELECT, INSERT |
 | 9 | [`RetiroPrevisto`](#RetiroPrevisto) | Operación | 3 | SELECT, INSERT, UPDATE |
 | 10 | [`Pesaje`](#Pesaje) | Operación | 8 | SELECT, INSERT, UPDATE |
@@ -143,7 +143,7 @@ Cada envase físico: código QR, un solo refrigerante, tara y capacidad en gramo
 | Columna | Tipo | Nulo | Clave | Notas |
 | --- | --- | --- | --- | --- |
 | `Id_Cilindro` | `bigint` | No | PK, FK compuesta → `Pesaje` | Identity |
-| `CilindroQR` | `varchar(120)` | No | UQ | CHECK `btrim(CilindroQR)<>''` |
+| `CilindroQR` | `varchar(120)` | No | UQ | CHECK `btrim(CilindroQR)<>''`; Default `('AF-'\|\|lpad(nextval('afrisan.SecuenciaCodigoCilindro')::text, 5, '0'))` (desde `12`) |
 | `NumeroSerie` | `varchar(120)` | Sí |  |  |
 | `Id_Refrigerante` | `bigint` | No | FK → `Refrigerantes` |  |
 | `Capacidadgr` | `bigint` | No |  | CHECK `Capacidadgr>0` |
@@ -171,7 +171,7 @@ OT creada por el Autorizador y asignada a un técnico. Estados: Asignada → EnP
 | --- | --- | --- | --- | --- |
 | `Id_OrdenTrabajo` | `bigint` | No | PK | Identity |
 | `Id_Publico` | `uuid` | No | UQ | Default `gen_random_uuid()` |
-| `CodigoOT` | `varchar(100)` | No | UQ | CHECK `btrim(CodigoOT)<>''` |
+| `CodigoOT` | `varchar(100)` | No | UQ | CHECK `btrim(CodigoOT)<>''`; Default `('OT-'\|\|lpad(nextval('afrisan.SecuenciaCodigoOT')::text, 5, '0'))` (desde `12`) |
 | `Origen` | `varchar(20)` | No |  | Default `'Local'`; CHECK `Origen IN ('Local', 'Defontana')` |
 | `CodigoExterno` | `varchar(100)` | Sí |  |  |
 | `Id_Sucursal` | `integer` | No | FK → `Sucursales` |  |
@@ -187,11 +187,14 @@ OT creada por el Autorizador y asignada a un técnico. Estados: Asignada → EnP
 | `MotivoDevolucion` | `text` | Sí |  | Agregada por `11` |
 | `MotivoAnulacion` | `text` | Sí |  | Agregada por `11` |
 | `FechaAnulacion` | `timestamptz` | Sí |  | Agregada por `11` |
+| `Solicitante` | `varchar(150)` | Sí |  | Agregada por `12` |
+| `Prioridad` | `varchar(10)` | Sí |  | Agregada por `12` |
+| `FechaProgramada` | `date` | Sí |  | Agregada por `12` |
 
 - **Claves foráneas:** `Id_Sucursal` → `Sucursales`; `Id_Tecnico` → `Usuario`; `Id_Autorizador` → `Usuario`
 - **Índices:** Único `UX_OT_Externa`: `Origen, CodigoExterno` `WHERE CodigoExterno IS NOT NULL`
-- **Reglas CHECK de la tabla:** `Origen<>'Defontana' OR coalesce(btrim(CodigoExterno), '')<>''`; `(Estado='Cerrada')=(FechaCierre IS NOT NULL)`; `Estado NOT IN ('PendienteBodega', 'PendienteRevision', 'Cerrada') OR FechaTerminoTecnico IS NOT NULL`; `Estado IN ('Asignada', 'EnProcesoDespacho', 'EnTerreno', 'PendienteBodega', 'PendienteRevision', 'Cerrada', 'Anulada') (desde `11`)`; `((Estado='Anulada')=(FechaAnulacion IS NOT NULL)) AND (Estado<>'Anulada' OR length(btrim(MotivoAnulacion))>=5) (desde `11`)`
-- **Triggers:** `OT_Validar` (BEFORE INSERT/UPDATE/DELETE); `OT_Cierre_Aplicar` (AFTER UPDATE); `OT_Rectificaciones` (BEFORE UPDATE, desde `08`); `Catalogo_Referencia` (BEFORE INSERT, desde `09`); `Auditar_OrdenTrabajo` (AFTER INSERT/UPDATE/DELETE)
+- **Reglas CHECK de la tabla:** `Origen<>'Defontana' OR coalesce(btrim(CodigoExterno), '')<>''`; `(Estado='Cerrada')=(FechaCierre IS NOT NULL)`; `Estado NOT IN ('PendienteBodega', 'PendienteRevision', 'Cerrada') OR FechaTerminoTecnico IS NOT NULL`; `Estado IN ('Asignada', 'EnProcesoDespacho', 'EnTerreno', 'PendienteBodega', 'PendienteRevision', 'Cerrada', 'Anulada') (desde `11`)`; `((Estado='Anulada')=(FechaAnulacion IS NOT NULL)) AND (Estado<>'Anulada' OR length(btrim(MotivoAnulacion))>=5) (desde `11`)`; `Prioridad IS NULL OR Prioridad IN ('Baja', 'Normal', 'Alta', 'Urgente') (desde `12`)`; `Solicitante IS NULL OR length(btrim(Solicitante)) BETWEEN 3 AND 150 (desde `12`)`
+- **Triggers:** `OT_Validar` (BEFORE INSERT/UPDATE/DELETE); `OT_Cierre_Aplicar` (AFTER UPDATE); `OT_Rectificaciones` (BEFORE UPDATE, desde `08`); `Catalogo_Referencia` (BEFORE INSERT, desde `09`); `TR_OT_Pedido_Validar` (BEFORE INSERT/UPDATE, desde `12`); `Auditar_OrdenTrabajo` (AFTER INSERT/UPDATE/DELETE)
 - **Acceso API:** SELECT, INSERT, UPDATE · política `BackendConfiable`
 
 <a id="DetalleOT"></a>
@@ -248,7 +251,7 @@ Toda lectura de balanza en gramos: Inicial, Despacho, Instalado, Retirado, Recep
 - **Únicos compuestos:** `(Id_Pesaje, Id_Cilindro)`
 - **Índices:** Único `UX_Pesaje_Inicial`: `Id_Cilindro` `WHERE Tipo='Inicial'`; Consulta `IX_Pesaje_Cilindro_Fecha`: `Id_Cilindro, Fecha`
 - **Reglas CHECK de la tabla:** `(Tipo IN ('Inicial', 'Recarga'))=(Id_OrdenTrabajo IS NULL) (desde `11`)`; `Tipo IN ('Inicial', 'Despacho', 'Retirado', 'Instalado', 'Recepcion', 'Recarga') (desde `11`)`
-- **Triggers:** `Pesaje_Validar` (BEFORE INSERT); `Pesaje_Inicial_Aplicar` (AFTER INSERT); `Inmutable_Pesaje` (BEFORE UPDATE/DELETE); `Auditar_Pesaje` (AFTER INSERT/UPDATE/DELETE)
+- **Triggers:** `Pesaje_Validar` (BEFORE INSERT); `Pesaje_Inicial_Aplicar` (AFTER INSERT); `TR_Pesaje_Requiere_Foto` (AFTER INSERT, desde `12`); `Inmutable_Pesaje` (BEFORE UPDATE/DELETE); `Auditar_Pesaje` (AFTER INSERT/UPDATE/DELETE)
 - **Acceso API:** SELECT, INSERT, UPDATE · política `BackendConfiable`
 
 <a id="EvidenciaPesaje"></a>

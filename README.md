@@ -1,7 +1,7 @@
 # AFRISAN · Sistema Integral de Gestión y Trazabilidad de Refrigerantes
 
 Repositorio oficial del Proyecto Capstone (**PTY4614 — Duoc UC**) para la empresa **AFRISAN**.
-Corte documental y técnico: **18 de noviembre de 2026**.
+Corte documental y técnico: **29 de noviembre de 2026**.
 
 ---
 
@@ -107,14 +107,14 @@ Metodología mixta, justificada en la sección 4 del informe final:
 | Product backlog y sprint backlog | `Fase 1/Documentación del proyecto/01_…` y `02_…`; plan y backlog de Fase 2 en `Evidencias de documentación/01_…` |
 | Línea base del calendario (semanas oficiales, sprints e hitos) | [`16_Linea_Base_de_Planificacion_Afrisan_DM.md`](<Fase 2/Evidencias Proyecto/Evidencias de documentación/16_Linea_Base_de_Planificacion_Afrisan_DM.md>) |
 | Tablero por sprints | [`TRELLO_2026_11_19/Tablero_AFRISAN.md`](AFRISAN_NUEVO/04_SEGUIMIENTO/TRELLO_2026_11_19/Tablero_AFRISAN.md), copia del Trello al 19/11 |
-| Registro de decisiones y cambios (D-01 a D-51) | [`DECISIONES_Y_PENDIENTES.md`](AFRISAN_NUEVO/04_SEGUIMIENTO/DECISIONES_Y_PENDIENTES.md) |
+| Registro de decisiones y cambios (D-01 a D-52) | [`DECISIONES_Y_PENDIENTES.md`](AFRISAN_NUEVO/04_SEGUIMIENTO/DECISIONES_Y_PENDIENTES.md) |
 | Retrospectivas de la Fase 1 | `Fase 1/Documentación del proyecto/09_Revision_de_Retrospectivas_Afrisan_DM.docx` |
 
 ---
 
 ## 6. Arquitectura de la solución
 
-Tres proyectos .NET 8 y un proyecto de pruebas:
+Cuatro proyectos .NET 8 y un proyecto de pruebas:
 
 - **`Afrisan.Nuevo.Web`:** aplicación Blazor WebAssembly que usan el escritorio y el celular.
   No guarda credenciales de la base ni claves de Storage.
@@ -182,7 +182,9 @@ vida. También están el [manual de usuario](AFRISAN_NUEVO/03_CODIGO/MANUAL_USUA
    `afrisan_api`, TLS `VerifyFull` y RLS en todas las tablas
    ([registro](AFRISAN_NUEVO/04_SEGUIMIENTO/SUPABASE_2026_11_09.md)). La migración `11`
    se aplicó en Supabase el 15/11/2026, después de probarla en PostgreSQL embebido; la API
-   de esta versión la necesita para consultar las OT.
+   de esta versión la necesita para consultar las OT. La migración `12` (códigos cortos, foto
+   en todo pesaje y datos del pedido) se aplicó el 17/11/2026
+   ([registro](AFRISAN_NUEVO/04_SEGUIMIENTO/DEFECTOS_2026_11_16/README.md)).
 2. **Operación:** OT por reemplazo o agregado físico, fotos en Storage privado y borradores
    sin conexión en IndexedDB. Bodega puede devolver una OT al técnico, el Autorizador puede
    anular una OT sin trabajos, el peso se compara entre etapas con 200 g de tolerancia y el
@@ -219,7 +221,7 @@ vida. También están el [manual de usuario](AFRISAN_NUEVO/03_CODIGO/MANUAL_USUA
 | Módulo de gráficos sobre PostgreSQL embebido (D-51) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/GRAFICOS_2026_11_28/validar_graficos.mjs` | 55 comprobaciones correctas el 28/11/2026. Los guiones de Power BI del 15/11 quedan como historial: el módulo se retiró |
 | QR en terreno y ficha del cilindro (DEF-07 y DEF-16) | `node AFRISAN_NUEVO/04_SEGUIMIENTO/DEFECTOS_2026_11_29/validar_qr.mjs` (web publicada y navegador, lector QR simulado) | 14 comprobaciones correctas el 29/11/2026 |
 | Integración continua | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Compila y ejecuta xUnit en cada push a `main` |
-| Plan de pruebas | `Evidencias de documentación/06_…` y `07_…` | 72 casos (CDP-01 a CDP-72) al 18/11/2026: 65 aprobados, 5 pendientes, 1 fallido (CDP-64, por DEF-11) y 1 bloqueado (CDP-58; desde el 28/11, CDP-57 y CDP-58 de Power BI quedan sin efecto por D-51); recorrido completo del 14/11, repetido en Supabase el 15/11. 17 defectos registrados: 15 corregidos (DEF-07, DEF-08 y DEF-17 el 29/11, todavía sin publicar en Azure, igual que DEF-15), DEF-16 corregido en el código y pendiente de medir en el celular, y DEF-11 abierto |
+| Plan de pruebas | `Evidencias de documentación/06_…` y `07_…` | 72 casos (CDP-01 a CDP-72) al 29/11/2026: 65 aprobados, 4 pendientes (CDP-38, CDP-39, CDP-62 y CDP-63), 1 fallido (CDP-64, por DEF-11) y 2 sin efecto desde el 28/11 (CDP-57 y CDP-58, de Power BI, por D-51); recorrido completo del 14/11, repetido en Supabase el 15/11. 17 defectos registrados: 15 corregidos (DEF-07, DEF-08 y DEF-17 el 29/11, todavía sin publicar en Azure, igual que DEF-15), DEF-16 corregido en el código y pendiente de medir en el celular, y DEF-11 abierto |
 
 La capa PostgreSQL se prueba con las baterías de integración y no entra en la cobertura de
 xUnit. Por eso la cobertura todavía no llega a la meta del 80 % del acta.

@@ -44,7 +44,9 @@ responde 401. Ya se puede entrar con la cuenta real creada por el usuario.
 - Formularios de Administración y selección de sucursal/técnico persistidos.
 
 Las emisiones quedan fuera del alcance. Límites, Defontana y Power BI conservan
-sus pendientes funcionales; este incremento no implementa esos módulos.
+sus pendientes funcionales; este incremento no implementa esos módulos. Después, los
+límites y costos se implementaron el 08/11 (migración `10`) y el 28/11 los gráficos propios
+reemplazaron a Power BI (D-51); Defontana sigue diferido.
 
 ## Cambio de base preparado para revisión
 

@@ -5,11 +5,15 @@
 **Primer proceso a programar, según instrucción de Dante.** La secuencia general
 está acordada; el detalle de ingreso, responsables y pesaje inicial sigue en revisión.
 
-Actualización de implementación: existe una primera versión en memoria en
-03_CODIGO. Permite alta de refrigerante, cilindro con gas único, tara/capacidad,
-primer pesaje con actor/fecha y QR. El pesaje inicial opcional y la matriz de
-permisos son decisiones provisionales de revisión, documentadas en
-[README de código](../03_CODIGO/README.md). No se aplicaron cambios a Supabase.
+Actualización del 29/11/2026 (implementación vigente): el registro funciona sobre
+PostgreSQL en Supabase; la primera versión en memoria quedó como antecedente.
+Administrador, Bodega y Jefatura mantienen el catálogo de refrigerantes; Administrador y
+Bodega registran cilindros con su gas, tara y capacidad, y la base les asigna el código
+`AF-00001` (D-47). El pesaje inicial se registra con el alta o después, una sola vez, y
+como todo pesaje exige foto de la balanza (D-48). La recarga del mismo envase es un
+pesaje `Recarga` con foto que deja el cilindro «Disponible» (D-43). Estas reglas las
+definió el responsable del proyecto y falta validarlas con AFRISAN (D-36). Permisos por
+ruta en la [especificación de la API](../03_CODIGO/API.md).
 
 Objetivo: comenzar el monitoreo con un catálogo de refrigerantes y un registro
 individual de cada cilindro, su gas y su cantidad inicial conocida.
@@ -66,6 +70,9 @@ las condiciones del ingreso y su estado inicial.
 
 ## Pendientes antes de programar
 
+Las preguntas 2, 3, 5 y 6 tienen una respuesta provisional en la implementación (ver la
+actualización del 29/11 al inicio); 1 y 4 siguen abiertas.
+
 1. ¿Se reciben cilindros nuevos, recargados o ambos?
 2. ¿Se pesa cada cilindro al recibirlo? ¿Quién lo registra?
 3. ¿El pesaje inicial exige foto o documento de recepción?
@@ -75,7 +82,8 @@ las condiciones del ingreso y su estado inicial.
 
 ## Impacto sobre el esquema SQL existente
 
-El modelo actual tiene pesajes de salida/retorno en Movimientos, pero el ingreso
-y pesaje inicial aún no tienen un proceso confirmado. No representar un ingreso
-como una salida ficticia. La solución de persistencia debe definirse después de
-resolver las preguntas anteriores.
+Actualización del 29/11/2026: el esquema vigente `afrisan` (`05` a `12`) guarda el
+pesaje inicial y la recarga en `Pesaje`, con `Tipo` `Inicial` o `Recarga` y sin OT, y sus
+fotos en `EvidenciaPesaje`; así el ingreso no se representa como una salida ficticia.
+Detalle en el [diccionario de datos](../02_BASE_DATOS/DICCIONARIO_ESQUEMA_AFRISAN.md).
+El modelo anterior guardaba salidas y retornos en `Movimientos`, sin un proceso de ingreso.

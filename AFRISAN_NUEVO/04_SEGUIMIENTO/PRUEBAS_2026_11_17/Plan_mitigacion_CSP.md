@@ -22,7 +22,7 @@ Inventario del 18/11/2026 sobre el código de la web:
 
 | Origen | Uso de estilos | ¿La CSP estricta lo bloquea? |
 | --- | --- | --- |
-| [`Pages/PowerBi.razor`](../../03_CODIGO/Afrisan.Nuevo.Web/Pages/PowerBi.razor), gráfico «Consumo por sucursal» (D-45) | Dos atributos `style`: el color de cada empresa en la leyenda (`background:@Color(c)`) y el ancho y color de cada barra (`width:@Ancho(...)`, `background:@Color(...)`) | **Sí**. Es la única causa. |
+| `Pages/PowerBi.razor` (se retiró el 28/11/2026 con Power BI, D-51; ver [aviso](../../03_CODIGO/POWER_BI.md)), gráfico «Consumo por sucursal» (D-45) | Dos atributos `style`: el color de cada empresa en la leyenda (`background:@Color(c)`) y el ancho y color de cada barra (`width:@Ancho(...)`, `background:@Color(...)`) | **Sí**. Es la única causa. |
 | Las demás páginas `.razor` e `index.html` | Ningún `style=` ni bloque `<style>` | No |
 | `wwwroot/js/*.js` (QR, Power BI, trabajo sin conexión, service worker) | Ninguno | No |
 | `_framework/blazor.webassembly.js` | Solo cambios por JavaScript (`.style.display`, `.style.setProperty`) | No: la CSP no controla esos cambios |

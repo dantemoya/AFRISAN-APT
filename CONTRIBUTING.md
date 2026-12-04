@@ -32,6 +32,11 @@ dotnet test AFRISAN.slnx
 3. Abrir un pull request hacia `main`. La integración continua debe pasar antes de unir.
 4. Agregar el cambio en [CHANGELOG.md](CHANGELOG.md) bajo **Sin publicar**.
 
+Hasta el 29/11/2026 el autor, único integrante del proyecto, integró los cambios
+directamente en `main`, sin ramas ni pull requests; la integración continua corre en cada
+push a `main`. El flujo de ramas y pull requests rige cuando haya más de una persona o un
+cambio necesite revisión.
+
 ## 3. Reglas del código
 
 - **Las reglas de negocio se validan en la API y en la base de datos**, no solo en la

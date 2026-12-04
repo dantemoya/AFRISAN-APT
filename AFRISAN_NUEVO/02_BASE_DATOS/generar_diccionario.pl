@@ -16,7 +16,7 @@ sub leer { my ($f) = @_; open(my $h, '<:encoding(UTF-8)', "$dir/$f") or die "No 
 my $sql05 = leer('05_Crear_Afrisan_Sin_Emisiones.sql');
 my $sql07 = leer('07_Habilitar_Persistencia.sql');
 # Migraciones posteriores: número => contenido.
-my @migraciones = (['08', leer('08_Rectificacion_Pesajes.sql')], ['09', leer('09_Mantenedores_Bajas.sql')], ['10', leer('10_Costos_Limites.sql')], ['11', leer('11_Devolucion_Anulacion_Recarga.sql')]);
+my @migraciones = (['08', leer('08_Rectificacion_Pesajes.sql')], ['09', leer('09_Mantenedores_Bajas.sql')], ['10', leer('10_Costos_Limites.sql')], ['11', leer('11_Devolucion_Anulacion_Recarga.sql')], ['12', leer('12_Codigos_Fotos_Pedido.sql')]);
 
 # Descripción funcional de cada tabla (redactada a partir de las reglas del SQL).
 my %desc = (
@@ -152,6 +152,12 @@ for my $m (['07', $sql07], @migraciones) {
     my ($t, $resto) = ($1, $2);
     for my $e (partir($resto)) {
       if ($e =~ /^ADD COLUMN IF NOT EXISTS (.*)$/) { columna($t, $1, $origen); next; }
+      if ($e =~ /^ALTER COLUMN "(\w+)"\s+SET DEFAULT\s+(.*)$/s) {   # valor por defecto reemplazado (12: códigos cortos)
+        my ($n, $x) = ($1, $2); $x =~ s/\s+/ /g;
+        my ($col) = grep { $_->{nombre} eq $n } @{$tabla{$t}{cols}} or die "No se encontró la columna $n de $t";
+        @{$col->{notas}} = ((grep { !/^Default / } @{$col->{notas}}), "Default `" . cols($x) . "` (desde `$origen`)");
+        next;
+      }
       if ($e =~ /^DROP CONSTRAINT IF EXISTS "\Q$t\E_(\w+)_key"$/) {   # único eliminado: "Tabla_col1_col2_key"
         my $c = $1;
         my ($quitado) = grep { (my $x = $_) =~ s/, /_/g; $x eq $c } @{$tabla{$t}{uq}} or die "No se encontró el único $c de $t";
@@ -189,7 +195,7 @@ sub trigger {   # un trigger recreado con el mismo nombre reemplaza al anterior 
 while ($plano =~ /CREATE TRIGGER "(\w+)" (BEFORE|AFTER) ([A-Z ]+?) ON afrisan\."(\w+)"/g) { trigger($4, "`$1` ($2 " . join('/', split / OR /, $3) . ')'); }
 for my $m (@migraciones) {
   my ($origen, $sql) = @$m; (my $p = $sql) =~ s/\s+/ /g;
-  while ($p =~ /CREATE TRIGGER "(\w+)" (BEFORE|AFTER) ([A-Z ]+?) ON afrisan\."(\w+)"/g) { trigger($4, "`$1` ($2 " . join('/', split / OR /, $3) . ", desde `$origen`)"); }
+  while ($p =~ /CREATE (?:CONSTRAINT )?TRIGGER "(\w+)" (BEFORE|AFTER) ([A-Z ]+?) ON afrisan\."(\w+)"/g) { trigger($4, "`$1` ($2 " . join('/', split / OR /, $3) . ", desde `$origen`)"); }
   while ($p =~ /FOREACH t IN ARRAY ARRAY\[([^\]]+)\] LOOP (?:EXECUTE format\('DROP TRIGGER[^;]*; )?EXECUTE format\('CREATE TRIGGER "(\w+)" (BEFORE|AFTER) ([A-Z ]+?) ON afrisan\.%I/g) {
     my ($lista, $n, $c, $ev) = ($1, $2, $3, $4);
     trigger($_, "`$n` ($c " . join('/', split / OR /, $ev) . ", desde `$origen`)") for $lista =~ /'(\w+)'/g;
@@ -250,9 +256,9 @@ sub acceso { my ($t) = @_; return '**Sin acceso** (diferido)' unless $permiso{$t
 
 # Salida
 print "# Diccionario del esquema `afrisan` (vigente)\n\n";
-print "- **Fuente:** `05_Crear_Afrisan_Sin_Emisiones.sql` (mismo esquema que `06`) más las migraciones aditivas `07_Habilitar_Persistencia.sql`, `08_Rectificacion_Pesajes.sql`, `09_Mantenedores_Bajas.sql`, `10_Costos_Limites.sql` y `11_Devolucion_Anulacion_Recarga.sql`.\n";
+print "- **Fuente:** `05_Crear_Afrisan_Sin_Emisiones.sql` (mismo esquema que `06`) más las migraciones aditivas `07_Habilitar_Persistencia.sql`, `08_Rectificacion_Pesajes.sql`, `09_Mantenedores_Bajas.sql`, `10_Costos_Limites.sql`, `11_Devolucion_Anulacion_Recarga.sql` y `12_Codigos_Fotos_Pedido.sql`.\n";
 print "- **Contenido:** " . scalar(@orden) . ' tablas y ' . scalar(@vistas) . " vistas en PostgreSQL 16 (Supabase): $base tablas y 8 vistas del modelo base más `RectificacionPesaje` (`08`), `TiposCambio` (`10`) y la vista `PesajeVigente` (`08`).\n";
-print "- **Estado de instalación:** el modelo base y `07` están aplicados en Supabase desde el 02/11/2026 (`04_SEGUIMIENTO/PERSISTENCIA_2026_11_02`); `08`, `09` y `10` se aplicaron el 09/11/2026 (`04_SEGUIMIENTO/SUPABASE_2026_11_09.md`); `11` se aplicó el 15/11/2026 (`04_SEGUIMIENTO/CORRECCIONES_2026_11_14`).\n";
+print "- **Estado de instalación:** el modelo base y `07` están aplicados en Supabase desde el 02/11/2026 (`04_SEGUIMIENTO/PERSISTENCIA_2026_11_02`); `08`, `09` y `10` se aplicaron el 09/11/2026 (`04_SEGUIMIENTO/SUPABASE_2026_11_09.md`); `11` se aplicó el 15/11/2026 (`04_SEGUIMIENTO/CORRECCIONES_2026_11_14`) y `12` el 17/11/2026 (`04_SEGUIMIENTO/DEFECTOS_2026_11_16`).\n";
 print "- **Generado con:** `perl generar_diccionario.pl > DICCIONARIO_ESQUEMA_AFRISAN.md`. Si cambia el SQL, vuelve a generarlo en vez de editarlo a mano.\n";
 print "- **Convenciones:** PK = clave primaria, FK = clave foránea, UQ = único. Las masas se guardan en gramos enteros y las fechas en `timestamptz`.\n";
 print "- **Seguridad:** RLS está activo en las " . scalar(@orden) . " tablas y no hay acceso para `PUBLIC`, `anon` ni `authenticated`. La columna *Acceso API* indica los permisos del rol `afrisan_api` después de `10`; $sinAcceso tablas siguen sin acceso porque su módulo quedó diferido.\n\n";
